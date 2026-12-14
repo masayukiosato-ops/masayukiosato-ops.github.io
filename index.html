@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>看護実習サポート</title>
+<meta name="description" content="14項目アセスメント・ナース手帖・関連図・まとめを1つにまとめた、看護学生のための実習サポート">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="看護実習">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--teal:#0f766e;--teal-dark:#115e59;--bg:#eef4f2;--ink:#1f2a28;--muted:#5b6b67;--card:#fff;--line:#d8e4e0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+  header{background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;padding:28px 20px 24px;text-align:center}
+  header .mark{font-size:40px;line-height:1}
+  header h1{margin:8px 0 4px;font-size:24px;letter-spacing:.04em}
+  header p{margin:0;font-size:13px;opacity:.92}
+  main{max-width:640px;margin:0 auto;padding:18px 16px 32px}
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:16px;text-align:center}
+  .flow b{color:var(--teal-dark)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:420px){.grid{grid-template-columns:1fr}}
+  a.tool{display:block;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:14px;padding:18px 16px;text-decoration:none;color:var(--ink);box-shadow:0 1px 3px rgba(15,60,55,.06)}
+  a.tool:active{transform:scale(.99)}
+  .tool .icon{font-size:28px}
+  .tool h2{margin:8px 0 4px;font-size:17px}
+  .tool p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .install{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:18px}
+  .install h2{margin:0 0 8px;font-size:15px}
+  .install p,.install li{font-size:13px;color:var(--muted);line-height:1.8}
+  .install ol{margin:6px 0;padding-left:20px}
+  #installBtn{display:none;width:100%;padding:13px;border:0;border-radius:10px;background:var(--teal);color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+  .note{font-size:12px;color:var(--muted);line-height:1.8;margin-top:14px}
+  footer{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 28px;line-height:1.8}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">🩺</div>
+  <h1>看護実習サポート</h1>
+  <p>記録と振り返りの「考える順番」を、ひとつの入口から</p>
+</header>
+<main>
+  <div class="flow"><b>14項目</b>でアセスメント → <b>ナース手帖</b>で記録 → <b>関連図</b>で全体像 → <b>まとめ</b>で振り返り<br>データはこの端末の中だけに保存されます</div>
+  <div class="grid">
+    <a class="tool" style="--accent:#0f766e" href="14koumoku/">
+      <div class="icon">📋</div><h2>14項目</h2>
+      <p>ヘンダーソン14項目で患者さんをアセスメント。充足・未充足を整理します。</p>
+    </a>
+    <a class="tool" style="--accent:#16a34a" href="Nurse-techo/">
+      <div class="icon">📔</div><h2>ナース手帖</h2>
+      <p>実習記録とSOAPの作成支援。日々の記録をここに残します。</p>
+    </a>
+    <a class="tool" style="--accent:#9333ea" href="kanrenzu/">
+      <div class="icon">🕸️</div><h2>関連図</h2>
+      <p>患者さんを中心に関連図を作成。全体像をつかむための図です。</p>
+    </a>
+    <a class="tool" style="--accent:#2563eb" href="matome/">
+      <div class="icon">🌿</div><h2>まとめ</h2>
+      <p>ギブスのサイクルで実習を振り返り。AIは問いかけで伴走します。</p>
+    </a>
+  </div>
+
+  <section class="install" id="installBox">
+    <h2>📱 ホーム画面に追加すると、アプリのように使えます</h2>
+    <button id="installBtn">ホーム画面に追加する</button>
+    <div id="iosSteps" hidden>
+      <p>iPhone・iPadの場合（Safariで開いてください）</p>
+      <ol>
+        <li>下の共有ボタン（□に↑）をタップ</li>
+        <li>「ホーム画面に追加」を選ぶ</li>
+        <li>右上の「追加」をタップ</li>
+      </ol>
+    </div>
+    <div id="androidSteps" hidden>
+      <p>Androidの場合（Chromeで開いてください）</p>
+      <ol>
+        <li>右上の「︙」メニューをタップ</li>
+        <li>「アプリをインストール」または「ホーム画面に追加」を選ぶ</li>
+      </ol>
+    </div>
+    <p class="note">⚠️ 先にホーム画面に追加してから使い始めてください。ブラウザで入力したデータと、ホーム画面アプリのデータは別々に保存される場合があります（特にiPhone）。</p>
+  </section>
+  <p class="note">AI機能を使う場合は、各ツールで自分のGemini APIキーを入力してください。キーはこの端末のブラウザ内にだけ保存されます。患者さんの個人が特定できる情報は入力しないでください。</p>
+</main>
+<footer>看護実習サポート — 学生の記録と勉強の伴走のために</footer>
+<script>
+  // インストール案内
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua);
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (standalone) {
+    document.getElementById('installBox').style.display = 'none';
+  } else if (isIOS) {
+    document.getElementById('iosSteps').hidden = false;
+  } else {
+    document.getElementById('androidSteps').hidden = false;
+  }
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    var btn = document.getElementById('installBtn');
+    btn.style.display = 'block';
+    document.getElementById('androidSteps').hidden = true;
+    btn.addEventListener('click', function () {
+      deferred.prompt();
+      deferred.userChoice.then(function () { deferred = null; btn.style.display = 'none'; });
+    });
+  });
+  // Service Worker（オフラインでも開けるように）
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
