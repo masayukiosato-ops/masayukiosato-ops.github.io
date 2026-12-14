@@ -1,16 +1,28 @@
-// 看護実習サポート ハブ Service Worker
+// 看護実習サポート ハブ Service Worker v2
 // 方針: ネットワーク優先（更新がすぐ届く）。つながらないときだけキャッシュで開く。
-var CACHE = 'kango-hub-v1';
+// v2: 関連図の図描画ライブラリ（Mermaid / Cytoscape、CDN配信）もキャッシュし、
+//     電波がない場所でも関連図が描けるようにした。フォントも実行時にキャッシュする。
+//     AI APIへの通信はキャッシュしない。
+var CACHE = 'kango-hub-v2';
 var PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
+  './apple-touch-icon.png',
   './14koumoku/',
   './Nurse-techo/',
   './kanrenzu/',
-  './matome/'
+  './matome/',
+  'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js',
+  'https://cdn.jsdelivr.net/npm/cytoscape@3/dist/cytoscape.min.js'
+];
+// 実行時にキャッシュしてよい外部配信元（図描画ライブラリとフォントのみ）
+var CACHEABLE_HOSTS = [
+  'cdn.jsdelivr.net',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com'
 ];
 
 self.addEventListener('install', function (event) {
@@ -38,12 +50,14 @@ self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  // 同じサイト内だけを対象にする（AI APIやCDNは素通し）
-  if (url.origin !== self.location.origin) return;
+  var sameOrigin = url.origin === self.location.origin;
+  // 同じサイト内と、図描画ライブラリ・フォントの配信元だけを対象にする
+  // （AI APIなどは素通し）
+  if (!sameOrigin && CACHEABLE_HOSTS.indexOf(url.hostname) === -1) return;
 
   event.respondWith(
     fetch(req).then(function (res) {
-      if (res && res.ok) {
+      if (res && (res.ok || res.type === 'opaque')) {
         var copy = res.clone();
         caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
       }

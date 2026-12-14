@@ -88,7 +88,19 @@
     </div>
     <p class="note">⚠️ 先にホーム画面に追加してから使い始めてください。ブラウザで入力したデータと、ホーム画面アプリのデータは別々に保存される場合があります（特にiPhone）。</p>
   </section>
-  <p class="note">AI機能を使う場合は、各ツールで自分のGemini APIキーを入力してください。キーはこの端末のブラウザ内にだけ保存されます。患者さんの個人が特定できる情報は入力しないでください。</p>
+  <section class="install" id="apiKeyBox">
+    <h2>🔑 Gemini APIキー（4ツール共通）</h2>
+    <p>ここで1回設定すれば、4ツール全部で使えます。キーはこの端末の中にだけ保存され、外部には送られません（AI生成のときにGoogleへ送られるのは入力した文章だけです）。</p>
+    <p id="apiKeyStatus" style="font-weight:700"></p>
+    <input id="apiKeyInput" type="password" placeholder="AIza… で始まるキーを貼り付け" autocomplete="off"
+      style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;margin-bottom:8px">
+    <div style="display:flex;gap:8px">
+      <button id="apiKeySave" style="flex:1;padding:12px;border:0;border-radius:10px;background:var(--teal);color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer">保存して接続テスト</button>
+      <button id="apiKeyClear" style="padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--muted);font-size:14px;font-family:inherit;cursor:pointer">削除</button>
+    </div>
+    <p id="apiKeyResult" class="note" style="margin-top:8px"></p>
+    <p class="note">キーの取得：Google AI Studio（aistudio.google.com）→「Get API key」。患者さんの個人が特定できる情報は入力しないでください。</p>
+  </section>
 </main>
 <footer>看護実習サポート — 学生の記録と勉強の伴走のために</footer>
 <script>
@@ -115,6 +127,45 @@
       deferred.userChoice.then(function () { deferred = null; btn.style.display = 'none'; });
     });
   });
+  // APIキー共通設定（4ツールが読む gemini_api_key をここで管理）
+  (function () {
+    var KEY = 'gemini_api_key';
+    var status = document.getElementById('apiKeyStatus');
+    var input = document.getElementById('apiKeyInput');
+    var result = document.getElementById('apiKeyResult');
+    function refresh() {
+      var k = localStorage.getItem(KEY);
+      status.textContent = k ? '✅ 設定済み（…' + k.slice(-4) + '）' : '⚪ 未設定（AI機能を使う場合は設定してください）';
+      status.style.color = k ? 'var(--teal-dark)' : 'var(--muted)';
+    }
+    refresh();
+    document.getElementById('apiKeySave').addEventListener('click', function () {
+      var k = input.value.trim();
+      if (!k) { result.textContent = 'キーを貼り付けてから押してください。'; return; }
+      if (!/^AIza/.test(k)) { result.textContent = '⚠️ GeminiのAPIキーは「AIza」で始まります。コピーが正しいか確認してください。'; return; }
+      localStorage.setItem(KEY, k);
+      input.value = '';
+      refresh();
+      result.textContent = '接続テスト中…';
+      fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(k))
+        .then(function (r) {
+          if (r.ok) { result.textContent = '✅ 接続できました。4ツールでAI機能が使えます。'; }
+          else {
+            return r.json().then(function (j) {
+              var msg = (j && j.error && j.error.message) || ('HTTP ' + r.status);
+              result.textContent = '⚠️ キーは保存しましたが、接続テストでエラー：' + msg;
+            });
+          }
+        })
+        .catch(function () { result.textContent = '⚠️ キーは保存しましたが、通信できませんでした。電波の良い場所で開き直してください。'; });
+    });
+    document.getElementById('apiKeyClear').addEventListener('click', function () {
+      localStorage.removeItem(KEY);
+      input.value = '';
+      result.textContent = '削除しました。';
+      refresh();
+    });
+  })();
   // Service Worker（オフラインでも開けるように）
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
