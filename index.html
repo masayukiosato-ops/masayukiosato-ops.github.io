@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>看護実習サポート</title>
-<meta name="description" content="14項目アセスメント・ナース手帖・関連図・まとめを1つにまとめた、看護学生のための実習サポート">
+<meta name="description" content="14項目アセスメント・ナース手帖・関連図・まとめ・心電図シミュレーターを1つにまとめた、看護学生のための実習サポート">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f766e">
 <link rel="icon" href="icon-192.png">
@@ -92,6 +92,10 @@ h1{overflow-wrap:anywhere}
       <div class="icon">🌿</div><h2>まとめ</h2>
       <p>ギブスのサイクルで実習を振り返り。AIは問いかけで伴走します。</p>
     </a>
+    <a class="tool" style="--accent:#dc2626" href="Shinzo/Shinzo.html">
+      <div class="icon">❤️</div><h2>心電図シミュレーター</h2>
+      <p>Shinzo。波形の判読と心電図検定対策。APIキー不要でそのまま使えます。</p>
+    </a>
   </div>
 
   <section class="install" id="installBox">
@@ -116,9 +120,9 @@ h1{overflow-wrap:anywhere}
   </section>
   <section class="install" id="apiKeyBox">
     <h2>🔑 Gemini APIキー（4ツール共通）</h2>
-    <p>ここで1回設定すれば、4ツール全部で使えます。キーはこの端末の中に保存されます。AI生成のときは、キーと入力した文章がGoogle（Gemini）へ送られます。患者さんを特定できる情報は入力しないでください。</p>
+    <p>ここで1回設定すれば、4ツール全部で使えます。キーはこの端末の中に保存されます。AI生成のときは、キーと入力した文章がGoogle（Gemini）へ送られます。患者さんを特定できる情報は入力しないでください。<br>OK例：「70代男性、肺炎で入院中、退院調整中」／NG例：氏名・生年月日・病院名・病棟名・入院日、珍しい疾患＋職種＋家族構成など、組み合わせで特定できる情報。<br>使用前に学校・実習先の生成AI利用規定を確認してください。許可されていない場合はAI機能を使わず、入力・整理機能のみ使ってください。</p>
     <p id="apiKeyStatus" style="font-weight:700"></p>
-    <input id="apiKeyInput" type="password" placeholder="AIza… で始まるキーを貼り付け" autocomplete="off"
+    <input id="apiKeyInput" type="password" placeholder="Google AI Studioのキーを貼り付け" autocomplete="off"
       style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;margin-bottom:8px">
     <div style="display:flex;gap:8px">
       <button id="apiKeySave" style="flex:1;padding:12px;border:0;border-radius:10px;background:var(--teal);color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer">保存して接続テスト</button>
@@ -168,7 +172,7 @@ h1{overflow-wrap:anywhere}
     document.getElementById('apiKeySave').addEventListener('click', function () {
       var k = input.value.trim();
       if (!k) { result.textContent = 'キーを貼り付けてから押してください。'; return; }
-      if (!/^AIza/.test(k)) { result.textContent = '⚠️ GeminiのAPIキーは「AIza」で始まります。コピーが正しいか確認してください。'; return; }
+      if (!/^(AIza|AQ\.)[0-9A-Za-z_.-]{20,}$/.test(k)) { result.textContent = '⚠️ APIキーの形式が正しくないようです。Google AI Studioで発行したキーを、余分な空白なく貼り付けてください。'; return; }
       localStorage.setItem(KEY, k);
       input.value = '';
       refresh();
@@ -177,10 +181,12 @@ h1{overflow-wrap:anywhere}
         .then(function (r) {
           if (r.ok) { result.textContent = '✅ 接続できました。4ツールでAI機能が使えます。'; }
           else {
-            return r.json().then(function (j) {
-              var msg = (j && j.error && j.error.message) || ('HTTP ' + r.status);
-              result.textContent = '⚠️ キーは保存しましたが、接続テストでエラー：' + msg;
-            });
+            var msg = (r.status === 400) ? '送信内容またはAPIキーに問題があり、受け付けられませんでした。キーが正しいか確認してください。'
+              : (r.status === 401 || r.status === 403) ? 'APIキーが無効か、このキーでは利用できない状態です。Google AI Studioでキーの状態を確認してください。'
+              : (r.status === 404) ? '使用するAIモデルが見つかりませんでした。時間をおいてもう一度お試しください。'
+              : (r.status === 429) ? 'AIの利用制限（回数・上限）に達しました。しばらく待ってから、もう一度お試しください。'
+              : 'AIサーバーでエラーが発生しました（コード ' + r.status + '）。時間をおいて、もう一度お試しください。';
+            result.textContent = '⚠️ キーは保存しましたが、接続テストでエラー：' + msg;
           }
         })
         .catch(function () { result.textContent = '⚠️ キーは保存しましたが、通信できませんでした。電波の良い場所で開き直してください。'; });
