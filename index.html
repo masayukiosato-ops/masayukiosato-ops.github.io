@@ -91,6 +91,13 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(15,60,55,.13
 #apiKeyClear{border-radius:999px!important;padding:14px 20px!important;border:1px solid var(--line)!important;background:#f1f5f4!important}
 @media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.tool{padding:16px}.tool h2{font-size:15px}header h1{font-size:25px}.flow{border-radius:20px}}
 </style>
+<style>
+/* design-prototype-v2: API欄位置 */
+.api-prominent{outline:2px solid rgba(20,184,166,.55)!important;outline-offset:2px;box-shadow:0 14px 34px rgba(13,148,136,.20)!important}
+.api-at-bottom{margin-top:28px!important;margin-bottom:36px!important}
+</style>
+<style>@media print{.api-prominent,.api-at-bottom,.api-key-banner{display:none!important}}
+</style>
 </head>
 <body>
 <header>
@@ -237,6 +244,23 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(15,60,55,.13
       navigator.serviceWorker.register('sw.js').catch(function () {});
     });
   }
+</script>
+<script>
+/* design-prototype-v2: APIキー欄の位置（未入力=上部で案内／入力済み=一番下） */
+(function(){
+  var box=document.querySelector('#apiKeyBox'); if(!box) return;
+  var placeholder=document.createComment('api-box-original-position');
+  box.parentNode.insertBefore(placeholder,box);
+  function hasKey(){ try{ return !!(localStorage.getItem('gemini_api_key')||'').trim(); }catch(e){ return false; } }
+  function evaluate(){
+    if(hasKey()){ var m=document.querySelector('main'); if(m) m.appendChild(box); box.classList.remove('api-prominent'); box.classList.add('api-at-bottom'); }
+    else{ var g=document.querySelector('.grid'); if(g&&g.parentNode) g.parentNode.insertBefore(box,g); box.classList.add('api-prominent'); box.classList.remove('api-at-bottom'); }
+  }
+  box.querySelectorAll('input').forEach(function(el){ el.addEventListener('blur',function(){ setTimeout(evaluate,150); }); });
+  box.querySelectorAll('button').forEach(function(el){ el.addEventListener('click',function(){ setTimeout(evaluate,500); }); });
+  window.addEventListener('storage',function(e){ if(e.key==='gemini_api_key') evaluate(); });
+  evaluate();
+})();
 </script>
 </body>
 </html>
