@@ -25,6 +25,8 @@
   main{max-width:640px;margin:0 auto;padding:18px 16px 32px}
   .flow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:16px;text-align:center}
   .flow b{color:var(--teal-dark)}
+  .section{margin:22px 0 10px;font-size:15px;font-weight:700;color:var(--teal-dark)}
+  .section:first-of-type{margin-top:4px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media(max-width:420px){.grid{grid-template-columns:1fr}}
   a.tool{display:block;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:14px;padding:18px 16px;text-decoration:none;color:var(--ink);box-shadow:0 1px 3px rgba(15,60,55,.06)}
@@ -107,6 +109,7 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(15,60,55,.13
 </header>
 <main>
   <div class="flow"><b>14項目</b>でアセスメント → <b>ナース手帖</b>で記録 → <b>関連図</b>で全体像 → <b>まとめ</b>で振り返り<br>データはこの端末の中だけに保存されます</div>
+  <h2 class="section">📝 記録</h2>
   <div class="grid">
     <a class="tool" style="--accent:#0f766e" href="14koumoku/">
       <div class="icon">📋</div><h2>14項目</h2>
@@ -124,6 +127,27 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(15,60,55,.13
       <div class="icon">🌿</div><h2>まとめ</h2>
       <p>ギブスのサイクルで実習を振り返り。AIは問いかけで伴走します。</p>
     </a>
+  </div>
+  <h2 class="section">📣 報告</h2>
+  <div class="grid">
+    <a class="tool" style="--accent:#0891b2" href="sbar/sbar-index.html">
+      <div class="icon">🗣️</div><h2>SBAR整理</h2>
+      <p>報告をS・B・A・Rで整理。確認漏れチェック付き。学習・架空事例専用。</p>
+    </a>
+  </div>
+  <h2 class="section">🧮 計算・検査</h2>
+  <div class="grid">
+    <a class="tool" style="--accent:#0369a1" href="keisan/keisan-index.html">
+      <div class="icon">🧮</div><h2>計算トレーナー</h2>
+      <p>点滴滴下・酸素ボンベ・希釈・体重換算・インスリン単位。途中式とランダム出題。</p>
+    </a>
+    <a class="tool" style="--accent:#7c3aed" href="data/data-index.html">
+      <div class="icon">🔬</div><h2>検査値トレーナー</h2>
+      <p>基準値と異常の意味を学ぶ。クイズで確認できます。</p>
+    </a>
+  </div>
+  <h2 class="section">🎓 国試・勉強</h2>
+  <div class="grid">
     <a class="tool" style="--accent:#dc2626" href="Shinzo/Shinzo.html">
       <div class="icon">❤️</div><h2>心電図シミュレーター</h2>
       <p>Shinzo。波形の判読と心電図検定対策。APIキー不要でそのまま使えます。</p>
@@ -132,6 +156,9 @@ a.tool:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(15,60,55,.13
       <div class="icon">📚</div><h2>記事ライブラリ</h2>
       <p>note記事を記録・解剖生理・病態・勉強法など分類で探せます。</p>
     </a>
+  </div>
+  <h2 class="section">🎨 おまけ</h2>
+  <div class="grid">
     <a class="tool" style="--accent:#db2777" href="https://kangobansou.github.io/manga/">
       <div class="icon">🎨</div><h2>おまけ・4コマ漫画</h2>
       <p>ばんそう先生の4コマ漫画。看護学生あるある、息抜きにどうぞ。</p>
