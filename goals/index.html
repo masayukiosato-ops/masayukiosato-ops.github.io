@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>看護目標メーカー｜看護サポート（試作版）</title>
+<style>
+  :root {
+    --bg: #F6FAF8;
+    --surface: #FFFFFF;
+    --surface-soft: #EEF5F1;
+    --text: #1F2D27;
+    --sub: #5A7066;
+    --accent: #2E8B6E;
+    --accent-dark: #216C54;
+    --accent-soft: #E0F2EA;
+    --warn-bg: #FFF6E6;
+    --warn-bd: #F0C475;
+    --warn-tx: #7A4B00;
+    --line: #D9EAE2;
+    --radius: 16px;
+    --shadow: 0 2px 10px rgba(31,45,39,0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131B18;
+      --surface: #1C2722;
+      --surface-soft: #23312B;
+      --text: #EAF3EE;
+      --sub: #9FB5AA;
+      --accent: #52B796;
+      --accent-dark: #7CD2B5;
+      --accent-soft: #1E3B31;
+      --warn-bg: #332712;
+      --warn-bd: #7A5A1E;
+      --warn-tx: #FFD280;
+      --line: #2E4038;
+      --shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px 14px 64px; }
+  .eyebrow { font-size: 12px; font-weight: 700; color: var(--accent); }
+  h1 { margin: 2px 0 4px; font-size: 22px; }
+  .lead { margin: 0; font-size: 13px; color: var(--sub); }
+  .note {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-bd);
+    color: var(--warn-tx);
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 12px;
+    margin: 12px 0 14px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 { margin: 0 0 8px; font-size: 15px; }
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin: 10px 0 4px; }
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-soft);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  textarea { min-height: 68px; resize: vertical; }
+  .grid2 { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+  .chip {
+    border: none;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .checks { display: grid; gap: 6px; }
+  .check {
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    background: var(--surface-soft);
+    border-left: 4px solid var(--line);
+  }
+  .check.ok { border-left-color: var(--accent); background: var(--accent-soft); }
+  .check.tip { border-left-color: var(--warn-bd); background: var(--warn-bg); color: var(--warn-tx); }
+  pre.out {
+    margin: 0;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    white-space: pre-wrap;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.65;
+    user-select: all;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  button.primary {
+    flex: 1; min-width: 160px; border: none; border-radius: 10px; padding: 10px 14px;
+    background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  button.ghost {
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px;
+    background: var(--surface-soft); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .toast { font-size: 12px; color: var(--accent-dark); margin-top: 6px; min-height: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">看護サポート（試作版 v1）</div>
+  <h1>🎯 看護目標メーカー</h1>
+  <p class="lead">看護問題から「長期目標」と「短期目標」を、できたことが数えられる形（足し算の書き方）で整えます。</p>
+
+  <div class="note">
+    <strong>⚠️ 学習・記録整理用です：</strong>患者さんの<strong>氏名・ID・生年月日・病室</strong>など個人情報は入力しないでください。最終的な記録内容は教員・指導者・チームの方針を優先してください。
+  </div>
+
+  <section class="card">
+    <h2>よく使う見本から入れる（任意）</h2>
+    <div class="chips">
+      <button class="chip" data-preset="fall">転倒リスク</button>
+      <button class="chip" data-preset="pain">急性疼痛</button>
+      <button class="chip" data-preset="nutrition">栄養・食事摂取</button>
+      <button class="chip" data-preset="selfcare">セルフケア・退院準備</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>1. 看護問題（起点）</h2>
+    <label for="problem">問題名（実在・リスク）</label>
+    <input type="text" id="problem" placeholder="例：#1 転倒リスク状態">
+    <label for="factor">関連因子・根拠（S/Oの要点）</label>
+    <input type="text" id="factor" placeholder="例：降圧薬・睡眠薬服用、起き上がり時のふらつき">
+  </section>
+
+  <section class="card">
+    <h2>2. 長期目標（ゴール：退院時・実習終了時など）</h2>
+    <div class="grid2">
+      <div>
+        <label for="longDue">いつまでに</label>
+        <input type="text" id="longDue" placeholder="例：退院時までに">
+      </div>
+      <div>
+        <label for="longWho">誰が（主語）</label>
+        <select id="longWho">
+          <option value="患者は">患者は</option>
+          <option value="患者・家族は">患者・家族は</option>
+          <option value="家族は">家族は</option>
+        </select>
+      </div>
+    </div>
+    <label for="longGoal">実現している姿（肯定形）</label>
+    <textarea id="longGoal" placeholder="例：転倒することなく、安全にトイレ移動できる。"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>3. 短期目標（ステップ：1〜3日・1週間など）</h2>
+    <div class="grid2">
+      <div>
+        <label for="shortDue1">いつまでに（ステップ1）</label>
+        <input type="text" id="shortDue1" placeholder="例：3日以内に">
+      </div>
+      <div>
+        <label for="shortWho1">誰が（主語）</label>
+        <select id="shortWho1">
+          <option value="患者は">患者は</option>
+          <option value="患者・家族は">患者・家族は</option>
+          <option value="家族は">家族は</option>
+        </select>
+      </div>
+    </div>
+    <label for="shortGoal1">観察できる行動・数値（ステップ1）</label>
+    <textarea id="shortGoal1" placeholder="例：ナースコールで看護師を呼び、見守りのもと移動できる。"></textarea>
+
+    <div class="grid2">
+      <div>
+        <label for="shortDue2">いつまでに（ステップ2・任意）</label>
+        <input type="text" id="shortDue2" placeholder="例：1週間以内に">
+      </div>
+      <div>
+        <label for="shortWho2">誰が（主語）</label>
+        <select id="shortWho2">
+          <option value="患者は">患者は</option>
+          <option value="患者・家族は">患者・家族は</option>
+          <option value="家族は">家族は</option>
+        </select>
+      </div>
+    </div>
+    <label for="shortGoal2">観察できる行動・数値（ステップ2・任意）</label>
+    <textarea id="shortGoal2" placeholder="例：起き上がり時に一旦座位でめまいがないか確認してから立てる。"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>4. 「できた！」が見えるセルフチェック（足し算ヒント）</h2>
+    <div id="checkArea" class="checks"></div>
+  </section>
+
+  <section class="card">
+    <h2>5. 完成テキスト（そのまま記録へコピーOK）</h2>
+    <pre id="output" class="out"></pre>
+    <div class="btn-row">
+      <button class="primary" id="copyBtn" type="button">📋 テキストをコピー</button>
+      <button class="ghost" id="clearBtn" type="button">クリア</button>
+    </div>
+    <div id="toast" class="toast"></div>
+  </section>
+
+  <section class="card" id="coachCard">
+    <h2>6. 💬 AI発問コーチ（任意・BYOK）</h2>
+    <p style="margin:0 0 8px;font-size:12px;color:var(--sub);">
+      ご自身の Gemini API キーを入れると、AIが<strong>答えを直接書く代わりに「今できているところ」を認めて、自分で答えを出せる発問を2〜3個</strong>返します。キーはタブ内（sessionStorage）のみ保持します。
+    </p>
+    <div class="note" style="margin:6px 0 10px;">
+      <strong>🔒 送信前の確認：</strong>患者さんの<strong>氏名・ID・生年月日・病室</strong>など個人情報は絶対に入力しないでください。
+    </div>
+    <label for="apiKeyInput">Gemini API キー（任意）</label>
+    <div style="display:flex;gap:8px;">
+      <input type="password" id="apiKeyInput" placeholder="AIza..." style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);color:var(--text);font-size:14px;">
+      <button class="ghost" id="clearKeyBtn" type="button" style="white-space:nowrap;">キー消去</button>
+    </div>
+    <div class="btn-row">
+      <button class="primary" id="askCoachBtn" type="button">💬 できている所と発問をもらう</button>
+    </div>
+    <div id="coachStatus" style="font-size:12px;color:var(--sub);margin-top:8px;"></div>
+    <div id="coachResult" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--line);font-size:13px;white-space:pre-wrap;line-height:1.7;"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PRESETS = {
+    fall: {
+      problem: "#1 転倒リスク状態",
+      factor: "降圧薬・睡眠薬服用、起き上がり時のふらつき",
+      longDue: "入院期間中",
+      longWho: "患者は",
+      longGoal: "転倒することなく、安全にトイレ移動できる。",
+      shortDue1: "3日以内に",
+      shortWho1: "患者は",
+      shortGoal1: "ナースコールで看護師を呼び、見守りのもと移動できる。",
+      shortDue2: "1週間以内に",
+      shortWho2: "患者は",
+      shortGoal2: "起き上がり時に一旦座位でめまいがないか確認してから立てる。"
+    },
+    pain: {
+      problem: "#1 急性疼痛",
+      factor: "手術創部の炎症・体動時の痛み（NRS 7/10）",
+      longDue: "退院時までに",
+      longWho: "患者は",
+      longGoal: "痛みを自分でコントロールしながら、日常生活動作（ADL）を無理なく行える。",
+      shortDue1: "3日以内に",
+      shortWho1: "患者は",
+      shortGoal1: "痛みの強さ（NRS）と部位を言葉で伝え、鎮痛薬を適切なタイミングで使用できる。",
+      shortDue2: "1週間以内に",
+      shortWho2: "患者は",
+      shortGoal2: "体動時の痛みがNRS 3/10以下で、安静と歩行を切り替えられる。"
+    },
+    nutrition: {
+      problem: "#1 必要量以下の栄養摂取リスク",
+      factor: "倦怠感・食欲低下により主食摂取量が3〜4割程度",
+      longDue: "退院時までに",
+      longWho: "患者は",
+      longGoal: "必要な栄養を安定して摂取し、体重・体力を維持できる。",
+      shortDue1: "3日以内に",
+      shortWho1: "患者は",
+      shortGoal1: "食べやすい形態やタイミングを相談し、1食あたり5割以上摂取できる。",
+      shortDue2: "1週間以内に",
+      shortWho2: "患者・家族は",
+      shortGoal2: "退院後に続けられる食事の工夫を2つ以上挙げられる。"
+    },
+    selfcare: {
+      problem: "#1 自己健康管理の支援ニーズ",
+      factor: "退院後の内服管理・受診タイミングへの不安",
+      longDue: "退院時までに",
+      longWho: "患者・家族は",
+      longGoal: "自宅で必要な内服・観察・相談を自信をもって続けられる。",
+      shortDue1: "3日以内に",
+      shortWho1: "患者は",
+      shortGoal1: "自分の内服薬の目的と飲むタイミングを1つずつ確認できる。",
+      shortDue2: "退院前日までに",
+      shortWho2: "患者・家族は",
+      shortGoal2: "体調変化時に連絡すべきサインを2つ以上言葉で言える。"
+    }
+  };
+
+  var ids = ["problem", "factor", "longDue", "longWho", "longGoal", "shortDue1", "shortWho1", "shortGoal1", "shortDue2", "shortWho2", "shortGoal2"];
+  var el = {};
+  ids.forEach(function (k) { el[k] = document.getElementById(k); });
+  var checkArea = document.getElementById("checkArea");
+  var output = document.getElementById("output");
+  var toast = document.getElementById("toast");
+
+  function render() {
+    var p = el.problem.value.trim();
+    var f = el.factor.value.trim();
+    var ld = el.longDue.value.trim();
+    var lw = el.longWho.value;
+    var lg = el.longGoal.value.trim();
+    var sd1 = el.shortDue1.value.trim();
+    var sw1 = el.shortWho1.value;
+    var sg1 = el.shortGoal1.value.trim();
+    var sd2 = el.shortDue2.value.trim();
+    var sw2 = el.shortWho2.value;
+    var sg2 = el.shortGoal2.value.trim();
+
+    var lines = [];
+    if (p) lines.push(p + (f ? "（関連因子・根拠：" + f + "）" : ""));
+    if (lg) lines.push("【長期目標】" + (ld ? ld + "、" : "") + lw + lg);
+    if (sg1 || sg2) {
+      lines.push("【短期目標】");
+      if (sg1) lines.push("・" + (sd1 ? sd1 + "、" : "") + sw1 + sg1);
+      if (sg2) lines.push("・" + (sd2 ? sd2 + "、" : "") + sw2 + sg2);
+    }
+    output.textContent = lines.length ? lines.join("\n") : "上の欄に入力するか、見本ボタンをタップするとここに整形された目標が出ます。";
+
+    // Positive "addition" checks
+    var allGoals = [lg, sg1, sg2].join(" ");
+    var hasDue = Boolean(ld && sd1);
+    var nurseWords = ["観察する", "指導する", "援助する", "説明する", "促す", "介助する"];
+    var hasNurseSubject = nurseWords.some(function (w) { return allGoals.indexOf(w) >= 0; });
+    var measurableWords = ["できる", "言える", "伝え", "選べる", "確認", "維持", "実施", "呼", "NRS", "割", "回", "つ以上", "以下", "以上"];
+    var hasMeasurable = measurableWords.some(function (w) { return allGoals.indexOf(w) >= 0; });
+
+    var checks = [];
+    checks.push(hasDue
+      ? { ok: true, text: "✅ 期限が入っていて、評価するタイミングが明確です！" }
+      : { ok: false, text: "💡 長期・短期それぞれに「いつまでに（退院時・3日以内など）」を足すと評価しやすくなります。" });
+
+    checks.push(!hasNurseSubject && allGoals.trim()
+      ? { ok: true, text: "✅ 主語がしっかり「患者さん・ご家族」の視点になっています！" }
+      : hasNurseSubject
+        ? { ok: false, text: "💡 「指導する・観察する・促す」など看護師側の言葉が入っています。「（患者が）〜できる／〜と言える」に変えるとスッキリします！" }
+        : { ok: false, text: "💡 目標の文を入れると、主語が患者さん視点になっているかチェックします。" });
+
+    checks.push(hasMeasurable
+      ? { ok: true, text: "✅ 観察できる行動・数値が入っていて、「できた！」と数えやすい書き方です！" }
+      : { ok: false, text: "💡 「言葉で言える・NRS 3以下・5割以上」のような観察できるサインを1つ足すとさらに強くなります。" });
+
+    checkArea.innerHTML = checks.map(function (c) {
+      return '<div class="check ' + (c.ok ? "ok" : "tip") + '">' + c.text + '</div>';
+    }).join("");
+  }
+
+  ids.forEach(function (k) {
+    el[k].addEventListener("input", render);
+    el[k].addEventListener("change", render);
+  });
+
+  document.addEventListener("click", function (e) {
+    var preset = e.target.closest("[data-preset]");
+    if (preset) {
+      var data = PRESETS[preset.dataset.preset];
+      if (!data) return;
+      ids.forEach(function (k) { el[k].value = data[k] || ""; });
+      toast.textContent = "見本を入れました！このまま自由に書き換えられます。";
+      render();
+    }
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", function () {
+    ids.forEach(function (k) { if (el[k].tagName !== "SELECT") el[k].value = ""; });
+    toast.textContent = "";
+    render();
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var text = output.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast.textContent = "コピーしました！記録にそのまま貼れます。";
+        if (window.KangoGrowth) window.KangoGrowth.add("rec", "看護目標メーカーで目標を作成", 10);
+      }).catch(function () {
+        toast.textContent = "テキストを長押ししてコピーしてください。";
+      });
+    } else {
+      toast.textContent = "テキストを長押ししてコピーしてください。";
+    }
+  });
+
+  render();
+
+  // ---- Optional BYOK Gemini Socratic Coaching ----
+  var KEY_STORAGE = "kango_goals_gemini_key_session";
+  var apiKeyInput = document.getElementById("apiKeyInput");
+  var clearKeyBtn = document.getElementById("clearKeyBtn");
+  var askCoachBtn = document.getElementById("askCoachBtn");
+  var coachStatus = document.getElementById("coachStatus");
+  var coachResult = document.getElementById("coachResult");
+
+  try {
+    var savedKey = sessionStorage.getItem(KEY_STORAGE);
+    if (savedKey) apiKeyInput.value = savedKey;
+  } catch (_) {}
+
+  clearKeyBtn.addEventListener("click", function () {
+    apiKeyInput.value = "";
+    try { sessionStorage.removeItem(KEY_STORAGE); } catch (_) {}
+    coachStatus.textContent = "APIキーを消去しました。";
+  });
+
+  askCoachBtn.addEventListener("click", async function () {
+    var key = (apiKeyInput.value || "").trim();
+    if (!key) {
+      coachStatus.textContent = "先にGemini APIキーを入力してください。";
+      apiKeyInput.focus();
+      return;
+    }
+    var draft = (output.textContent || "").trim();
+    if (!draft || draft.indexOf("上の欄に入力するか") === 0) {
+      coachStatus.textContent = "先に看護問題や目標を入力（または見本を選択）してください。";
+      return;
+    }
+    try { sessionStorage.setItem(KEY_STORAGE, key); } catch (_) {}
+
+    var prompt = "あなたは「足し算の評価」を大切にする看護教員です。\n"
+      + "学生が書いた以下の看護問題・長期目標・短期目標について、絶対に添削例や完成形の答えを直接書かないでください。\n"
+      + "必ず次の2段構成で、あたたかく前向きな口調（です・ます）で返してください。\n\n"
+      + "1) 🌟 今すでにできている良いところ（2〜3点）\n"
+      + "   減点ではなく、書けている要素・患者さんへの視点を具体的に認めて言語化する。\n"
+      + "2) 💬 自分で答えを引き出す発問（2〜3問）\n"
+      + "   期限・主語（患者/家族）・観察できる行動や数値・リスクと結びつく具体像に、学生が自分の言葉で気づける問いかけだけをする。\n\n"
+      + "※ 最後に「書き直したらまたいつでも見せてくださいね」と一言添えてください。\n\n"
+      + "【学生の目標案（匿名）】\n" + draft;
+
+    askCoachBtn.disabled = true;
+    coachStatus.textContent = "発問コーチが考えています…";
+    coachResult.style.display = "none";
+
+    try {
+      var res = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(key),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.4, maxOutputTokens: 700 }
+          })
+        }
+      );
+      if (!res.ok) {
+        var errMsg = "";
+        try { errMsg = (await res.json()).error.message || ""; } catch (_) {}
+        throw new Error("HTTP " + res.status + (errMsg ? "：" + errMsg : ""));
+      }
+      var data = await res.json();
+      var text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+        ? data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("")
+        : "回答を取得できませんでした。";
+      coachResult.textContent = text;
+      coachResult.style.display = "block";
+      coachStatus.textContent = "完了！発問をヒントに書き直して、もう1回聞いてみてもOKです。";
+      if (window.KangoGrowth) window.KangoGrowth.add("rec", "AI発問コーチで目標を磨いた", 10);
+    } catch (err) {
+      coachStatus.textContent = "取得に失敗しました：" + (err && err.message ? err.message : "通信エラー");
+    } finally {
+      askCoachBtn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
