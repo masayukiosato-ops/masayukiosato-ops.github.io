@@ -274,7 +274,7 @@
       <button class="btn-primary" id="askAiBtn" type="button">🤖 AIに観察ポイントを聞く</button>
     </div>
     <div id="aiStatus" style="font-size:12px;color:var(--sub);margin-top:8px;"></div>
-    <div id="aiResult" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--line);font-size:13px;white-space:pre-wrap;line-height:1.65;"></div>
+    <button class="btn-primary" id="saveReportBtn" type="button" style="display:none;margin-top:8px">📄 レポートとしてテキスト保存</button><div id="aiResult" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--line);font-size:13px;white-space:pre-wrap;line-height:1.65;"></div>
   </section>
 </div>
 
@@ -709,7 +709,7 @@
         ? data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("")
         : "回答を取得できませんでした。";
       aiResult.textContent = text;
-      aiResult.style.display = "block";
+      aiResult.style.display = "block"; document.getElementById("saveReportBtn").style.display="block";
       aiStatus.textContent = "完了！（内容は学習・整理の参考として活用してください）";
     } catch (err) {
       aiStatus.textContent = "取得に失敗しました：" + (err && err.message ? err.message : "通信エラー");
@@ -719,5 +719,5 @@
   });
 })();
 </script>
-</body>
+<script>document.getElementById("saveReportBtn").addEventListener("click",function(){var t=document.getElementById("aiResult").textContent;if(!t)return;var b=new Blob(["くすり観察ナビ レポート\n\n"+t+"\n\n※AIの出力は考える順番を示す参考例です。丸写しせず、自分の言葉で書き直してください。"],{type:"text/plain;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="くすり観察レポート.txt";a.click();});</script></body>
 </html>
