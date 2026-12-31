@@ -638,25 +638,85 @@
 
       var CONTENTS = [
         {
-          id: "reward:sbar_phrases",
-          name: "SBAR言い換え3フレーズ",
+          id: "reward:sbar_cheatsheet",
+          name: "シーン別SBAR＆申し送りチートシート（10例）",
           cost: 40,
-          desc: "緊張しても落ち着いて伝えられる短文メモ",
-          unlockedText: "①「今すぐご相談したいのは〜です」 ②「バイタルは〜で、さきほどより〜しています」 ③「〜してよいかご判断いただけますか」"
+          desc: "発熱・疼痛・転倒・酸素低下・退院調整など、そのまま当てはめて使える10パターン。閲覧＆.txt保存つき。",
+          type: "cheatsheet",
+          filename: "sbar-cheatsheet-10.txt",
+          items: [
+            "1. 発熱時\nS：〇号室の〇〇さん、体温38.4℃の発熱がありました。\nB：昨日までは36℃台で、今朝は倦怠感の訴えはありませんでした。\nA：悪寒なし、SpO2 97%、脈拍96回/分、意識清明です。感染徴候の有無を確認したいです。\nR：クーリングと水分摂取を促しつつ、診察や指示の確認をお願いできますか。",
+            "2. 疼痛増強\nS：〇〇さん、創部痛がNRS 7/10に増強しています。\nB：術後2日目で、朝はNRS 3/10でした。前回鎮痛薬は4時間前です。\nA：表情が硬く離床が困難です。創部の発赤・腫脹は目立ちません。\nR：追加の鎮痛薬の指示を確認してよろしいでしょうか。",
+            "3. SpO2低下\nS：〇〇さんのSpO2が98%から91%（室内気）に低下しました。\nB：肺炎治療中で、先ほど体位変換した直後です。\nA：呼吸数24回/分、浅表性呼吸。聴診で湿性ラ音あり。意識は保たれています。\nR：ただいまセミファーラー位にしています。酸素開始の指示と診察をお願いします。",
+            "4. 血圧低下・ふらつき\nS：〇〇さんがトイレ歩行後にふらつき、血圧が88/52mmHgでした。\nB：通常は120/74mmHgで、今朝から食事摂取量が半分以下です。\nA：脈拍104回/分、冷汗なし、意識清明。脱水や起立性低血圧の可能性があります。\nR：臥床で様子を見ています。診察と補液の指示をご確認いただけますか。",
+            "5. 転倒・転落発見\nS：〇〇さんがベッドサイドで座り込んでいるところを発見しました。\nB：ナースコール押下なく、ご自身でトイレに行こうとされたようです。\nA：頭部打撲の訴えなし、意識清明、バイタル安定。右下肢を痛がっています。\nR：動かさずその場で待機しています。診察と指示をお願いします。",
+            "6. 点滴ルート漏れ・腫脹\nS：〇〇さんの左手背の点滴刺入部が腫脹し、滴下が止まっています。\nB：1時間前の確認では問題なく滴下していました。\nA：軽度の圧痛あり、発赤は軽度、熱感なし。血管外漏出が疑われます。\nR：滴下を止めました。抜去と差し替えの指示をお願いできますか。",
+            "7. 食事摂取量低下\nS：〇〇さん、昼食の摂取量が主食2割・副菜3割でした。\nB：普段は7〜8割摂取できています。今朝は吐き気なしでした。\nA：傾眠傾向はないものの「だるくて食べにくい」との発言あり。誤嚥徴候はありません。\nR：食形態の調整や水分・補食の対応についてご相談させてください。",
+            "8. 排尿・排便がない\nS：〇〇さん、本日16時までで排尿が確認できていません（8時間）。\nB：昨日は1日5回、合計1,200mL程度の排尿がありました。\nA：下腹部に軽度の張りあり、水分摂取は600mL程度です。尿閉の可能性もあります。\nR：エコーでの残尿確認を行ってよいかご判断いただけますか。",
+            "9. 家族からの質問・不安\nS：〇〇さんのご家族から「退院後の食事が不安」との相談がありました。\nB：退院予定日は3日後で、指導はまだパンフレット配布のみです。\nA：具体的なメニューや調理方法のイメージがついていない様子です。\nR：退院前指導で管理栄養士さんとの面談を調整してよいでしょうか。",
+            "10. 実習終了時の申し送り（学生→指導者）\nS：〇〇さんの本日のケアと観察内容を報告します。\nB：目標は「バイタルと訴えをつなげてアセスメントする」ことでした。\nA：発熱は解熱傾向で、夕方のSpO2は97%。水分摂取を促すと笑顔が増えました。\nR：記録にこの経過と、明日の観察視点をまとめようと思います。ご助言をお願いします。"
+          ]
         },
         {
-          id: "reward:manga_extra",
-          name: "4コマ番外編・先行公開枠",
+          id: "reward:pocket_sheet",
+          name: "実習ポケット早見表（印刷・PDF保存OK）",
           cost: 80,
-          desc: "実習おつかれさま限定エピソード（外部URL差し替え可）",
-          unlockedText: "解放済み！本番ではここに限定ページのリンクや合言葉を載せられます。"
+          desc: "成人バイタル目安・点滴滴下・主要検査基準値・よく使う略語を1枚に集約。印刷／PDF保存ボタンつき。",
+          type: "pocketsheet",
+          filename: "kango-pocket-sheet.html",
+          sections: [
+            {
+              title: "成人バイタルサインの目安（教科書ベース）",
+              lines: [
+                "体温：36.0〜37.0℃（37.5℃以上で発熱の目安）",
+                "脈拍：60〜100回/分（100超：頻脈／60未満：徐脈）",
+                "呼吸：12〜20回/分（24超は特に注意）",
+                "SpO2：96%以上（90%未満は緊急対応の目安）",
+                "血圧：120/80mmHg未満が正常目安（変動幅を重視）"
+              ]
+            },
+            {
+              title: "点滴滴下数の計算（これだけ！）",
+              lines: [
+                "成人用（20滴/mL）：総量(mL) × 20 ÷ 時間(分) ＝ 滴/分",
+                "小児用（60滴/mL）：総量(mL) × 60 ÷ 時間(分) ＝ 滴/分 ＝ mL/時",
+                "早見（20滴/mL）：500mLを4時間 → 約42滴/分（10秒に約7滴）",
+                "早見（20滴/mL）：500mLを8時間 → 約21滴/分（10秒に約3〜4滴）"
+              ]
+            },
+            {
+              title: "よく見る検査値の基準目安（成人）",
+              lines: [
+                "WBC：3,500〜9,000 /μL（感染・炎症で上昇）",
+                "Hb：男 13.5〜17.0 / 女 11.5〜15.0 g/dL",
+                "Plt：15〜35 万/μL（出血リスク確認）",
+                "CRP：0.3 mg/dL以下（炎症反応の目安）",
+                "Na：135〜145 mEq/L ／ K：3.5〜5.0 mEq/L",
+                "Cre：男 0.6〜1.1 / 女 0.4〜0.8 mg/dL",
+                "Alb：3.8〜5.2 g/dL（栄養状態・浮腫リスク）",
+                "※基準値は施設により異なります。必ず実習先の表を優先！"
+              ]
+            },
+            {
+              title: "よく聞く看護・記録略語",
+              lines: [
+                "ADL：日常生活動作 ／ QOL：生活の質",
+                "ROM：関節可動域 ／ MMT：徒手筋力検査",
+                "O2：酸素 ／ IV：静脈内注射 ／ div：点滴静注",
+                "p.o.：経口 ／ s.c.：皮下注射 ／ i.m.：筋肉内注射",
+                "NRS：痛みの数値評価（0〜10）"
+              ]
+            }
+          ]
         },
         {
-          id: "reward:paid_coupon",
-          name: "有料教材 20%OFF クーポン（例）",
+          id: "reward:special_coupon",
+          name: "特別エピローグ＆有料教材20%OFFクーポン",
           cost: 150,
-          desc: "note・BOOTH等の割引コード表示サンプル",
-          coupon: "KANGO-GROW-20"
+          desc: "ときめき実習日誌の限定あとがき枠＋note・BOOTH等の割引コード（差し替え用サンプル）。",
+          type: "coupon",
+          coupon: "KANGO-TANE-20",
+          unlockedText: "コツコツ続けたご褒美です！本番ではここに限定記事・番外編のURLやnote/BOOTHの割引コードを掲載できます。"
         }
       ];
 
@@ -856,9 +916,30 @@
           var unlocked = isRewardUnlocked(c.id);
           var body = "";
           if (unlocked) {
-            body = c.coupon
-              ? '<div class="coupon-box">' + c.coupon + '</div><p class="note">コードを長押しでコピーできます</p>'
-              : '<p style="margin:0;font-size:13px;font-weight:600;">' + escapeHtml(c.unlockedText) + '</p>';
+            if (c.type === "cheatsheet") {
+              body = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">'
+                + '<button class="btn-primary" data-toggle-preview="' + c.id + '" type="button">中身を見る</button>'
+                + '<button class="btn-secondary" data-dl-txt="' + c.id + '" type="button">テキスト保存 (.txt)</button>'
+                + '</div>'
+                + '<div class="hidden" id="preview-' + c.id + '" style="margin-top:10px;display:none;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12.5px;white-space:pre-line;line-height:1.6;">'
+                + escapeHtml(c.items.join("\n\n"))
+                + '</div>';
+            } else if (c.type === "pocketsheet") {
+              var secHtml = c.sections.map(function (sec) {
+                return '<div style="margin-bottom:10px;"><strong style="display:block;font-size:13px;color:var(--accent-dark);margin-bottom:3px;">■ ' + escapeHtml(sec.title) + '</strong>'
+                  + '<div style="font-size:12.5px;line-height:1.6;white-space:pre-line;">' + escapeHtml(sec.lines.join("\n")) + '</div></div>';
+              }).join("");
+              body = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">'
+                + '<button class="btn-primary" data-toggle-preview="' + c.id + '" type="button">早見表を見る</button>'
+                + '<button class="btn-secondary" data-print-sheet="' + c.id + '" type="button">印刷 / PDF保存</button>'
+                + '</div>'
+                + '<div class="hidden" id="preview-' + c.id + '" style="margin-top:10px;display:none;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;">'
+                + secHtml
+                + '</div>';
+            } else {
+              body = '<p style="margin:6px 0 0;font-size:13px;font-weight:600;">' + escapeHtml(c.unlockedText || "") + '</p>'
+                + '<div class="coupon-box">' + escapeHtml(c.coupon || "") + '</div><p class="note">コードを長押しでコピーできます</p>';
+            }
           } else if (pendingUnlock === c.id) {
             body = '<button class="btn-primary" data-confirm-unlock="' + c.id + '" type="button">もう一度タップで解放（' + c.cost + 'pt）</button>';
           } else {
@@ -1013,6 +1094,53 @@
           localStorage.setItem(THEME_KEY, applyBtn.dataset.applyTheme);
           showToast("鉢を着せ替えました！");
           render();
+          return;
+        }
+        var toggleBtn = e.target.closest("[data-toggle-preview]");
+        if (toggleBtn) {
+          var panel = document.getElementById("preview-" + toggleBtn.dataset.togglePreview);
+          if (panel) {
+            var isOpen = panel.style.display === "block";
+            panel.style.display = isOpen ? "none" : "block";
+            toggleBtn.textContent = isOpen ? "中身を見る" : "閉じる";
+          }
+          return;
+        }
+        var dlBtn = e.target.closest("[data-dl-txt]");
+        if (dlBtn) {
+          var item = CONTENTS.find(function (c) { return c.id === dlBtn.dataset.dlTxt; });
+          if (!item) return;
+          var txt = "【" + item.name + "】\n※学習・架空事例専用です。\n\n" + item.items.join("\n\n---\n\n") + "\n";
+          var blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = item.filename || "kango-reward.txt";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast("テキストを保存しました！");
+          return;
+        }
+        var printBtn = e.target.closest("[data-print-sheet]");
+        if (printBtn) {
+          var sheet = CONTENTS.find(function (c) { return c.id === printBtn.dataset.printSheet; });
+          if (!sheet) return;
+          var w = window.open("", "_blank");
+          if (!w) { showToast("ポップアップを許可すると印刷・PDF保存できます"); return; }
+          var html = '<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>' + escapeHtml(sheet.name) + '</title>'
+            + '<style>body{font-family:sans-serif;color:#1F2D27;padding:24px;line-height:1.55;max-width:720px;margin:auto}h1{font-size:20px;border-bottom:2px solid #2E8B6E;padding-bottom:8px}section{border:1px solid #D9EAE2;border-radius:10px;padding:12px 14px;margin:12px 0;page-break-inside:avoid}h2{font-size:15px;color:#216C54;margin:0 0 6px}li{font-size:13px;margin:3px 0}.note{font-size:11px;color:#5A7066;margin-top:16px}@media print{.noprint{display:none}}</style></head><body>'
+            + '<p class="noprint" style="text-align:right"><button onclick="window.print()" style="padding:10px 18px;font-weight:700;background:#2E8B6E;color:#fff;border:none;border-radius:8px;cursor:pointer">印刷 / PDFに保存</button></p>'
+            + '<h1>🌱 ' + escapeHtml(sheet.name) + '</h1>'
+            + sheet.sections.map(function (s) {
+                return '<section><h2>' + escapeHtml(s.title) + '</h2><ul>' + s.lines.map(function (l) { return '<li>' + escapeHtml(l) + '</li>'; }).join("") + '</ul></section>';
+              }).join("")
+            + '<p class="note">※ 看護サポート「できたの種」学習用まとめ。基準値・手順は必ず実習先の基準・教科書を優先してください。</p></body></html>';
+          w.document.open();
+          w.document.write(html);
+          w.document.close();
+          return;
         }
       });
 
