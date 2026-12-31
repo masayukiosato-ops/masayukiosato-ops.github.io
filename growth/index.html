@@ -266,6 +266,27 @@
       font-size: 11px;
     }
     .win-btn:active { transform: scale(0.98); }
+    .win-btn.done-today {
+      opacity: 0.62;
+      background: var(--surface-soft);
+      border-style: dashed;
+    }
+    .daily-pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .daily-pill.full {
+      color: var(--accent-dark);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
     .custom-form {
       display: flex;
       gap: 8px;
@@ -505,6 +526,7 @@
           <div class="stat"><strong id="statDays">0</strong><span>記録日数</span></div>
           <div class="stat"><strong id="statBalance">0pt</strong><span>使えるpt</span></div>
         </div>
+        <div class="daily-pill" id="dailyPill">本日の獲得 0 / 50 XP</div>
       </div>
 
       <div class="card">
@@ -773,6 +795,16 @@
         document.getElementById("statDays").textContent = String(days);
         document.getElementById("statBalance").textContent = nums.bal + "pt";
 
+        var cap = (window.KangoGrowth && KangoGrowth.DAILY_XP_CAP) || 50;
+        var todayXp = sampleMode
+          ? wins.filter(function (w) { return w.date === todayIso(); }).reduce(function (s, w) { return s + (Number(w.xp) || 0); }, 0)
+          : KangoGrowth.todayXP();
+        var dailyPill = document.getElementById("dailyPill");
+        dailyPill.textContent = todayXp >= cap
+          ? "本日の獲得 " + todayXp + " / " + cap + " XP（達成！記録のみ保存可）"
+          : "本日の獲得 " + todayXp + " / " + cap + " XP（あと " + (cap - todayXp) + " XP）";
+        dailyPill.classList.toggle("full", todayXp >= cap);
+
         var moodVal = sampleMode ? "ok" : localStorage.getItem(MOOD_PREFIX + todayIso());
         document.querySelectorAll(".mood-btn").forEach(function (btn) {
           btn.classList.toggle("selected", btn.dataset.mood === moodVal);
@@ -796,8 +828,10 @@
         histEl.innerHTML = records.slice(0, 15).map(function (r) {
           var catObj = CATS.find(function (c) { return c.id === r.data.cat; });
           var delHtml = sampleMode ? "" : '<button class="del-btn" data-del="' + r.key + '" type="button">取消</button>';
+          var xpVal = Number(r.data.xp) || 0;
+          var xpTag = xpVal > 0 ? "+" + xpVal + "XP" : "記録のみ（上限到達）";
           return '<li class="history-item"><div><div>' + escapeHtml(r.data.label) + '</div>'
-            + '<div class="history-meta">' + escapeHtml(r.data.date || "") + ' · ' + (catObj ? catObj.name : "メモ") + ' · +' + (r.data.xp || 10) + 'XP</div></div>'
+            + '<div class="history-meta">' + escapeHtml(r.data.date || "") + ' · ' + (catObj ? catObj.name : "メモ") + ' · ' + xpTag + '</div></div>'
             + delHtml + '</li>';
         }).join("");
 
@@ -852,8 +886,10 @@
 
         var shown = activeFilter === "all" ? QUICK_WINS : QUICK_WINS.filter(function (w) { return w.cat === activeFilter; });
         document.getElementById("winGrid").innerHTML = shown.map(function (w) {
-          return '<button class="win-btn" data-cat="' + w.cat + '" data-label="' + escapeHtml(w.label) + '" data-xp="' + w.xp + '" type="button">'
-            + '<span>' + escapeHtml(w.label) + '</span><small>+' + w.xp + ' XP</small></button>';
+          var done = !sampleMode && KangoGrowth.hasTodayLabel(w.label);
+          var sub = done ? "本日獲得済" : "+" + w.xp + " XP";
+          return '<button class="win-btn ' + (done ? "done-today" : "") + '" data-cat="' + w.cat + '" data-label="' + escapeHtml(w.label) + '" data-xp="' + w.xp + '" type="button">'
+            + '<span>' + escapeHtml(w.label) + '</span><small>' + sub + '</small></button>';
         }).join("");
       }
 
@@ -884,8 +920,12 @@
         var btn = e.target.closest(".win-btn");
         if (!btn) return;
         if (sampleMode) { showToast("見本モード中は記録されません"); return; }
-        KangoGrowth.add(btn.dataset.cat, btn.dataset.label, Number(btn.dataset.xp));
-        showToast("+" + btn.dataset.xp + " XP 育ちました！");
+        var res = KangoGrowth.add(btn.dataset.cat, btn.dataset.label, Number(btn.dataset.xp));
+        if (res.reason === "duplicate") showToast("この項目は今日もう獲得済みです（自由入力なら記録できます）");
+        else if (res.reason === "daily_cap") showToast("記録しました！本日のXP上限（50XP）達成です");
+        else if (res.reason === "partial_cap") showToast("+" + res.xpAwarded + " XP 獲得！本日の上限50XPに到達しました");
+        else showToast("+" + res.xpAwarded + " XP 育ちました！");
+        renderFiltersAndWins();
         render();
       });
 
@@ -896,9 +936,12 @@
         if (!text) return;
         if (sampleMode) { showToast("見本モード中は記録されません"); return; }
         var cat = activeFilter === "all" ? "rec" : activeFilter;
-        KangoGrowth.add(cat, text, 10);
+        var res = KangoGrowth.add(cat, text, 10, { allowDuplicate: true });
         inp.value = "";
-        showToast("+10 XP「できた！」を記録しました");
+        if (res.reason === "daily_cap") showToast("記録だけ残しました（本日のXP上限達成済み）");
+        else if (res.reason === "partial_cap") showToast("記録しました！（+" + res.xpAwarded + " XP で本日上限に到達）");
+        else showToast("+" + res.xpAwarded + " XP「できた！」を記録しました");
+        renderFiltersAndWins();
         render();
       });
 
@@ -916,6 +959,7 @@
         if (!btn || sampleMode) return;
         localStorage.removeItem(btn.dataset.del);
         showToast("1件取り消しました");
+        renderFiltersAndWins();
         render();
       });
 
@@ -936,6 +980,7 @@
         keys.forEach(function (k) { localStorage.removeItem(k); });
         pendingReset = false;
         showToast("成長データをリセットしました");
+        renderFiltersAndWins();
         render();
       });
 
