@@ -32,7 +32,7 @@ footer a{color:var(--teal-dark)}
 .hubbtn{display:inline-block;margin-top:14px;background:#fff;color:var(--teal-dark);font-weight:700;font-size:14px;text-decoration:none;padding:10px 22px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 </style></head><body>
 <header><div class="mark">📚</div><h1>記事ライブラリ</h1>
-<p>困っているところから探せます。<br>記録・解剖生理・病態・勉強法、考える順番で。</p><a class="hubbtn" href="../">🏠 ハブへ戻る</a></header>
+<p>困っているところから探せます。<br>記録・解剖生理・病態・勉強法、考える順番で。</p><a class="hubbtn" href="../">🏠 ホームへ戻る</a></header>
 <main>
 <input class="search" id="q" type="search" placeholder="キーワードで探す（例：関連図、ホルモン、SOAP）" aria-label="記事を検索">
 <div class="chips" id="chips"><button class="chip active" data-cat="すべて">すべて</button><button class="chip" data-cat="記録・アセスメント">記録・アセスメント</button><button class="chip" data-cat="解剖生理">解剖生理</button><button class="chip" data-cat="病態・観察">病態・観察</button><button class="chip" data-cat="勉強法・国試">勉強法・国試</button><button class="chip" data-cat="実習の振る舞い">実習の振る舞い</button><button class="chip" data-cat="放課後ナースステーション">放課後ナースステーション</button><button class="chip" data-cat="おまけ・4コマ">おまけ・4コマ</button></div>
@@ -62,4 +62,5 @@ document.getElementById("chips").addEventListener("click",e=>{
  b.classList.add("active");cat=b.dataset.cat;render();
 });
 q.addEventListener("input",render);render();
-</script></body></html>
+</script><script data-goatcounter="https://kangobansou.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>看護国試＆実習 検査値トレーナー</title>
+<style>
+:root {
+--bg: #ffffff;
+--card: #ffffff;
+--ink: #0f172a;
+--muted: #475569;
+--line: #cbd5e1;
+--accent: #0369a1;
+--accent-soft: #e0f2fe;
+--ok-bg: #dcfce7;
+--ok-ink: #166534;
+--ng-bg: #fee2e2;
+--ng-ink: #991b1b;
+}
+* { box-sizing: border-box; }
+body {
+margin: 0;
+font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+background: var(--bg);
+color: var(--ink);
+line-height: 1.6;
+}
+.wrap { max-width: 1020px; margin: 24px auto; padding: 0 16px 56px; }
+header {
+display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+gap: 12px; margin-bottom: 14px;
+}
+h1 { margin: 0; font-size: 1.48rem; }
+.sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+.pill { background: var(--accent-soft); color: var(--accent); padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab {
+padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); min-height:48px;
+background: var(--card); color: var(--ink); font-weight: 700; cursor: pointer;
+}
+.tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; box-shadow: 0 4px 24px rgba(15,23,42,.08); margin-bottom: 16px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+input, select, textarea {
+padding: 9px 11px; border: 1px solid #94a3b8; border-radius: 8px;
+font-size: 16px; min-height:48px; color: var(--ink); background: #fff; font-family: inherit;
+}
+input[type="search"] { flex: 1 1 240px; }
+button.btn {
+padding: 9px 14px; border-radius: 9px; border: 1px solid transparent;
+font-weight: 700; cursor: pointer; font-size: 0.9rem;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-soft { background: #e2e8f0; color: var(--ink); }
+.btn-ghost { background: transparent; border-color: var(--line); color: var(--muted); }
+.lab-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.lab-item {
+border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+background: #fff; display: flex; flex-direction: column; gap: 6px;
+}
+.lab-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.lab-name { font-weight: 800; font-size: 1.05rem; }
+.lab-cat { font-size: 0.78rem; background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+.ref { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; color: #0f172a; background: #f8fafc; padding: 5px 8px; border-radius: 7px; }
+.small { font-size: 0.87rem; color: var(--muted); }
+.miss-tag { font-size: 0.78rem; color: var(--ng-ink); font-weight: 700; }
+.choices { display: grid; gap: 8px; margin: 12px 0; }
+.choice {
+text-align: left; padding: 11px 13px; border-radius: 10px;
+border: 1px solid var(--line); background: #f8fafc; color: var(--ink);
+font-size: 0.94rem; cursor: pointer; font-weight: 600;
+}
+.choice.ok { background: var(--ok-bg); border-color: #16a34a; color: var(--ok-ink); }
+.choice.ng { background: var(--ng-bg); border-color: #dc2626; color: var(--ng-ink); }
+.feedback { padding: 12px 14px; border-radius: 10px; background: #f8fafc; border-left: 4px solid var(--accent); margin-top: 10px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; font-weight: 700; color: var(--muted); }
+.disclaimer { font-size: 0.82rem; color: var(--muted); margin-top: 10px; }
+@media(max-width:560px){.lab-list{grid-template-columns:1fr}.tabs .tab{flex:1}.controls>*{width:100%}h1{font-size:1.25rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div>
+<h1>看護国試＆実習 検査値トレーナー</h1>
+<p class="sub">基準値検索・高値/低値の意味・観察ポイント・4択クイズ＆弱点再出題</p>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a href="https://kangobansou.github.io/" style="text-decoration:none"><button class="btn btn-soft">🏠 ホーム</button></a><button class="btn btn-soft" onclick="document.getElementById('helpModal').style.display='flex'">？ 使い方</button><div class="pill" id="statPill">正答率 0% (0/0)</div></div>
+</header>
+
+<div id="helpModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border-radius:20px;max-width:520px;padding:22px;box-shadow:0 8px 32px rgba(0,0,0,.2)"><h2 style="margin-top:0">使い方</h2><p>①検索で項目名や症状から基準値・高値/低値の意味・観察ポイントを確認<br>②4択クイズで弱点を優先して復習<br>③施設基準はカスタムメモに追加</p><p>数値だけで判断せず、症状・経過・普段の値との差と合わせて考え、最終確認は施設基準・指導者指示を優先してください。</p><button class="btn btn-primary" onclick="document.getElementById('helpModal').style.display='none';localStorage.setItem('data_help_seen','1')">閉じる</button></div></div>
+<div class="tabs">
+<button class="tab active" data-tab="search">基準値・観察検索</button>
+<button class="tab" data-tab="quiz">4択クイズ（弱点優先）</button>
+<button class="tab" data-tab="add">項目追加・メモ</button>
+</div>
+
+<section class="card" id="panelSearch">
+<div class="controls">
+<input type="search" id="query" placeholder="例：K、クレアチニン、出血、呼吸、HbA1c" />
+<select id="catFilter">
+<option value="all">全カテゴリ</option>
+<option value="血算">血算</option>
+<option value="電解質">電解質</option>
+<option value="腎・肝">腎・肝</option>
+<option value="糖・代謝">糖・代謝</option>
+<option value="凝固・炎症">凝固・炎症</option>
+<option value="血ガス目安">血ガス目安</option>
+<option value="カスタム">カスタム</option>
+</select>
+<button class="btn btn-soft" id="missOnlyBtn">誤答のみ表示: OFF</button>
+</div>
+<div class="lab-list" id="labList"></div>
+<p class="disclaimer">※ 基準値は国試・一般的目安です。実習施設や測定法により異なるため、最終確認は施設基準・指導者指示を優先してください。</p>
+</section>
+
+<section class="card" id="panelQuiz" style="display:none;">
+<div class="controls">
+<select id="quizScope">
+<option value="all">出題範囲：全項目</option>
+<option value="weak">出題範囲：誤答・未定着を優先</option>
+</select>
+<button class="btn btn-primary" id="nextQuizBtn">次の問題</button>
+<button class="btn btn-ghost" id="resetQuizBtn">記録リセット</button>
+</div>
+<div id="quizArea"></div>
+</section>
+
+<section class="card" id="panelAdd" style="display:none;">
+<h2 style="margin:0 0 10px; font-size:1.08rem;">実習施設・独自メモの追加</h2>
+<div class="form-grid">
+<label>項目名<input id="newName" placeholder="例：BNP / NT-proBNP" /></label>
+<label>カテゴリ
+<select id="newCat">
+<option value="カスタム">カスタム</option>
+<option value="血算">血算</option>
+<option value="電解質">電解質</option>
+<option value="腎・肝">腎・肝</option>
+<option value="糖・代謝">糖・代謝</option>
+<option value="凝固・炎症">凝固・炎症</option>
+</select>
+</label>
+<label>基準値目安<input id="newRef" placeholder="例：18.4 pg/mL 未満（施設差あり）" /></label>
+<label>高値の意味<input id="newHigh" placeholder="例：心室負荷・心不全増悪" /></label>
+<label>低値の意味<input id="newLow" placeholder="例：通常は臨床的意義小" /></label>
+<label>観察ポイント<input id="newObs" placeholder="例：起座呼吸・下肢浮腫・体重増加の有無" /></label>
+</div>
+<div style="margin-top:12px;">
+<button class="btn btn-primary" id="saveCustomBtn">保存して一覧へ反映</button>
+</div>
+</section>
+</div>
+
+<script>
+const STORAGE_KEY = "kango_lab_trainer_v1";
+const DEFAULT_ITEMS = [
+{ id: "wbc", name: "WBC（白血球）", cat: "血算", ref: "3,300〜8,600 /μL", high: "感染症、炎症、ストレス、白血病など", low: "骨髄抑制、重症感染、薬剤性など", obs: "発熱・悪寒、創部発赤、咽頭痛、易感染状態（手洗い・環境整備）" },
+{ id: "hb", name: "Hb（ヘモグロビン）", cat: "血算", ref: "男 13.7〜16.8 / 女 11.6〜14.8 g/dL", high: "多血症、脱水（濃縮）", low: "貧血、出血（消化管・外傷・術後）", obs: "顔色・眼瞼結膜、動悸・息切れ、起立性めまい、転倒リスク" },
+{ id: "plt", name: "Plt（血小板）", cat: "血算", ref: "15.8〜34.8 ×10⁴/μL", high: "反応性増加、鉄欠乏、炎症、骨髄増殖性疾患", low: "血小板減少、DIC、肝障害、薬剤性", obs: "皮下出血・点状出血、歯肉出血、穿刺部の止血時間・安静度" },
+{ id: "na", name: "Na（ナトリウム）", cat: "電解質", ref: "138〜145 mEq/L", high: "高張性脱水、水分摂取不足、尿崩症", low: "SIADH、利尿薬、心不全・肝硬変の希釈、嘔吐下痢", obs: "意識レベル（傾眠・痙攣・昏睡）、口渇、IN/OUTバランス" },
+{ id: "k", name: "K（カリウム）", cat: "電解質", ref: "3.6〜4.8 mEq/L", high: "腎機能障害、アシドーシス、溶血検体、K保持性利尿薬", low: "嘔吐・下痢、ループ/サイアザイド系利尿薬、インスリン投与後", obs: "心電図モニター（T波増高・平坦化/U波）、筋力低下・しびれ、不整脈" },
+{ id: "ca", name: "Ca（カルシウム）", cat: "電解質", ref: "8.8〜10.1 mg/dL", high: "悪性腫瘍の骨転移、原発性副甲状腺機能亢進症", low: "副甲状腺機能低下、ビタミンD欠乏、低アルブミン血症", obs: "テタニー・しびれ（Chvostek/Trousseau徴候）、QT延長、便秘・意識変容" },
+{ id: "cre", name: "Cre（クレアチニン）", cat: "腎・肝", ref: "男 0.65〜1.07 / 女 0.46〜0.79 mg/dL", high: "腎機能低下、脱水、横紋筋融解", low: "筋肉量低下、るいそう、妊娠", obs: "時間尿量（目安0.5mL/kg/h以上）、浮腫、造影剤・腎排泄薬の注意" },
+{ id: "bun", name: "BUN（尿素窒素）", cat: "腎・肝", ref: "8〜20 mg/dL", high: "腎前性脱水、消化管出血、高蛋白食、腎障害", low: "肝不全、低蛋白・低栄養", obs: "口渇・皮膚ツルゴール、BUN/Cre比、輸液指示の確認" },
+{ id: "ast_alt", name: "AST / ALT", cat: "腎・肝", ref: "AST 13〜30 / ALT 10〜42 U/L", high: "肝細胞障害（肝炎・薬物性）、心筋/骨格筋障害（AST優位）", low: "通常は臨床的意義小", obs: "黄疸・眼球結膜、倦怠感、褐色尿、出血傾向" },
+{ id: "alb", name: "Alb（アルブミン）", cat: "腎・肝", ref: "4.1〜5.1 g/dL", high: "脱水", low: "低栄養、肝合成能低下、ネフローゼ症候群", obs: "浮腫・腹水、褥瘡リスク、蛋白結合率の高い薬剤の作用変化" },
+{ id: "glu_hba1c", name: "HbA1c", cat: "糖・代謝", ref: "4.9〜6.0 %（NGSP）", high: "過去1〜2か月の血糖コントロール不良", low: "溶血、頻回輸血、高度貧血", obs: "低血糖症状（冷汗・振戦・意識障害）、シックデイ対応、フットケア" },
+{ id: "pt_inr", name: "PT-INR", cat: "凝固・炎症", ref: "約0.9〜1.1（ワルファリン治療域は症例別）", high: "肝障害、ビタミンK欠乏、抗凝固薬過量", low: "ビタミンK摂取過多、血栓傾向", obs: "歯肉出血・血尿・黒色便、抜歯/処置時の止血、納豆・青汁等の確認" },
+{ id: "crp", name: "CRP", cat: "凝固・炎症", ref: "0.14 mg/dL 以下", high: "細菌感染、自己免疫疾患、組織破壊・術後", low: "炎症消退期（反応がやや遅れる点に注意）", obs: "体温推移、呼吸音・創部所見、抗菌薬の効果判定" },
+{ id: "rbc_ht", name: "RBC / Ht（赤血球・ヘマトクリット）", cat: "血算", ref: "RBC 男 435〜555 / 女 386〜492 ×10⁴/μL、Ht 男 40.7〜50.1 / 女 35.1〜44.4 %", high: "多血症、脱水（濃縮）", low: "貧血、出血、骨髄抑制", obs: "Hbと合わせて評価。顔色、動悸、息切れ、出血の有無" },
+{ id: "cl", name: "Cl（クロール）", cat: "電解質", ref: "101〜109 mEq/L", high: "脱水、生理食塩水過剰、代謝性アシドーシス", low: "嘔吐、利尿薬、代謝性アルカローシス", obs: "Na・酸塩基平衡と合わせて評価。嘔吐・胃管排液量" },
+{ id: "mg", name: "Mg（マグネシウム）", cat: "電解質", ref: "1.8〜2.4 mg/dL", high: "腎機能障害、Mg製剤過量", low: "下痢、利尿薬、アルコール多飲、低栄養", obs: "不整脈、筋力低下、K・Ca異常が治りにくいときはMgも確認" },
+{ id: "egfr", name: "eGFR", cat: "腎・肝", ref: "60 mL/分/1.73m² 以上が目安（低値ほど腎機能低下）", high: "通常は問題なし（過大評価のことも）", low: "慢性腎臓病、急性腎障害", obs: "Cre・尿量と合わせて評価。腎排泄薬の用量、造影剤の注意" },
+{ id: "tbil_ggt", name: "T-Bil / γ-GTP", cat: "腎・肝", ref: "T-Bil 0.4〜1.5 mg/dL / γ-GTP 男 13〜64・女 9〜32 U/L", high: "胆道閉塞、肝障害、溶血（T-Bil）、飲酒・胆道系障害（γ-GTP）", low: "通常は臨床的意義小", obs: "黄疸、灰白色便、褐色尿、かゆみ、飲酒・服薬歴" },
+{ id: "glu", name: "血糖（空腹時）", cat: "糖・代謝", ref: "73〜109 mg/dL（空腹時）", high: "糖尿病、ストレス、ステロイド", low: "インスリン・血糖降下薬、食事摂取不足", obs: "低血糖症状（冷汗・振戦・意識障害）、食事量と薬のタイミング" },
+{ id: "hco3_pao2", name: "HCO3- / PaO2", cat: "血ガス目安", ref: "HCO3- 22〜26 mEq/L / PaO2 80〜100 mmHg（室内気）", high: "代謝性アルカローシス（HCO3-高値）、酸素投与中（PaO2高値）", low: "代謝性アシドーシス（HCO3-低値）、低酸素血症（PaO2低値）", obs: "pH・PaCO2とセットで読む。SpO2、呼吸状態、意識レベル" },
+{ id: "ph_paco2", name: "血ガス目安（pH / PaCO2）", cat: "血ガス目安", ref: "pH 7.35〜7.45 / PaCO2 35〜45 mmHg", high: "pH高値＝アルカローシス / PaCO2高値＝換気不全・CO2貯留", low: "pH低値＝アシドーシス / PaCO2低値＝過換気", obs: "呼吸数・努力呼吸、意識レベル（CO2ナルコーシス兆候）、酸素投与量" }
+];
+
+const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+custom: [],
+stats: { total: 0, correct: 0, misses: {} }
+};
+
+let missOnly = false;
+let currentQuiz = null;
+
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function allItems() {
+return [...DEFAULT_ITEMS, ...saved.custom];
+}
+
+function saveStore() {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+renderStatPill();
+}
+
+function renderStatPill() {
+const { total, correct } = saved.stats;
+const rate = total ? Math.round((correct / total) * 100) : 0;
+document.getElementById("statPill").textContent = `正答率 ${rate}% (${correct}/${total})`;
+}
+
+function renderList() {
+const q = document.getElementById("query").value.trim().toLowerCase();
+const cat = document.getElementById("catFilter").value;
+const list = allItems().filter(item => {
+const missCount = saved.stats.misses[item.id] || 0;
+if (missOnly && missCount === 0) return false;
+if (cat !== "all" && item.cat !== cat) return false;
+if (!q) return true;
+const hay = `${esc(item.name)} ${esc(item.cat)} ${esc(item.ref)} ${esc(item.high)} ${esc(item.low)} ${esc(item.obs)}`.toLowerCase();
+return hay.includes(q);
+});
+
+const container = document.getElementById("labList");
+if (!list.length) {
+container.innerHTML = `<p class="small">該当する検査値がありません。</p>`;
+return;
+}
+container.innerHTML = list.map(item => {
+const miss = saved.stats.misses[item.id] || 0;
+return `
+<article class="lab-item">
+<div class="lab-head">
+<span class="lab-name">${esc(item.name)}</span>
+<span class="lab-cat">${esc(item.cat)}</span>
+</div>
+<div class="ref">基準目安：${esc(item.ref)}</div>
+<div class="small"><strong>高値：</strong>${esc(item.high)}</div>
+<div class="small"><strong>低値：</strong>${esc(item.low)}</div>
+<div class="small"><strong>観察：</strong>${esc(item.obs)}</div>
+${miss ? `<div class="miss-tag">誤答履歴：${miss}回（要復習）</div>` : ""}
+</article>
+`;
+}).join("");
+}
+
+function pickQuiz() {
+const items = allItems();
+const scope = document.getElementById("quizScope").value;
+let pool = items;
+if (scope === "weak") {
+const weak = items.filter(i => (saved.stats.misses[i.id] || 0) > 0);
+if (weak.length) pool = weak;
+}
+const target = pool[Math.floor(Math.random() * pool.length)];
+const askHigh = Math.random() < 0.5;
+const correctText = askHigh ? target.high : target.low;
+const distractors = items
+.filter(i => i.id !== target.id)
+.sort((a,b)=>((b.cat===target.cat)-(a.cat===target.cat)) || Math.random()-0.5)
+.slice(0, 3)
+.map(i => (askHigh ? i.low : i.high));
+
+const options = [
+{ text: correctText, ok: true },
+...distractors.map(t => ({ text: t, ok: false }))
+].sort(() => Math.random() - 0.5);
+
+currentQuiz = { target, askHigh, options, answered: false };
+renderQuiz();
+}
+
+function renderQuiz() {
+const area = document.getElementById("quizArea");
+if (!currentQuiz) { pickQuiz(); return; }
+const { target, askHigh, options, answered } = currentQuiz;
+area.innerHTML = `
+<p style="font-weight:800; font-size:1.05rem; margin:6px 0;">
+【${target.name}】（基準目安：${target.ref}）が<span style="color:var(--accent);">${askHigh ? "高値" : "低値"}</span>のとき、最も考えられる意味・病態はどれか？
+</p>
+<div class="choices">
+${options.map((op, idx) => {
+let cls = "choice";
+if (answered) {
+if (op.ok) cls += " ok";
+else if (idx === currentQuiz.picked) cls += " ng";
+}
+return `<button class="${cls}" data-idx="${idx}" ${answered ? "disabled" : ""}>${op.text}</button>`;
+}).join("")}
+</div>
+<div id="quizFeedback"></div>
+`;
+area.querySelectorAll(".choice").forEach(btn => {
+btn.onclick = () => {
+const idx = Number(btn.dataset.idx);
+const chosen = options[idx];
+currentQuiz.answered = true;
+currentQuiz.picked = idx;
+saved.stats.total += 1;
+if (chosen.ok) {
+saved.stats.correct += 1;
+if (saved.stats.misses[target.id]) saved.stats.misses[target.id] = Math.max(0, saved.stats.misses[target.id] - 1);
+} else {
+saved.stats.misses[target.id] = (saved.stats.misses[target.id] || 0) + 1;
+}
+saveStore();
+renderQuiz();
+document.getElementById("quizFeedback").innerHTML = `
+<div class="feedback">
+<strong>${chosen.ok ? "◎ 正解" : "× 不正解"}</strong><br>
+観察ポイント：${target.obs}
+</div>
+`;
+};
+});
+}
+
+document.querySelectorAll(".tab").forEach(tab => {
+tab.onclick = () => {
+document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+tab.classList.add("active");
+const name = tab.dataset.tab;
+document.getElementById("panelSearch").style.display = name === "search" ? "block" : "none";
+document.getElementById("panelQuiz").style.display = name === "quiz" ? "block" : "none";
+document.getElementById("panelAdd").style.display = name === "add" ? "block" : "none";
+if (name === "search") renderList();
+if (name === "quiz") renderQuiz();
+};
+});
+
+document.getElementById("query").oninput = renderList;
+document.getElementById("catFilter").onchange = renderList;
+document.getElementById("missOnlyBtn").onclick = e => {
+missOnly = !missOnly;
+e.target.textContent = `誤答のみ表示: ${missOnly ? "ON" : "OFF"}`;
+renderList();
+};
+document.getElementById("nextQuizBtn").onclick = pickQuiz;
+document.getElementById("resetQuizBtn").onclick = () => {
+if(!confirm("記録をリセットしますか？")) return; saved.stats = { total: 0, correct: 0, misses: {} };
+saveStore();
+pickQuiz();
+};
+document.getElementById("saveCustomBtn").onclick = () => {
+const name = document.getElementById("newName").value.trim();
+if (!name) return;
+saved.custom.push({
+id: "custom_" + Date.now(),
+name,
+cat: document.getElementById("newCat").value,
+ref: document.getElementById("newRef").value.trim() || "施設基準を確認",
+high: document.getElementById("newHigh").value.trim() || "要確認",
+low: document.getElementById("newLow").value.trim() || "要確認",
+obs: document.getElementById("newObs").value.trim() || "症状・バイタルと合わせて評価"
+});
+saveStore();
+["newName","newRef","newHigh","newLow","newObs"].forEach(id => { document.getElementById(id).value = ""; });
+document.querySelector('.tab[data-tab="search"]').click();
+};
+
+renderStatPill();
+renderList();
+if(!localStorage.getItem('data_help_seen')) document.getElementById('helpModal').style.display='flex';
+</script>
+</body>
+</html>

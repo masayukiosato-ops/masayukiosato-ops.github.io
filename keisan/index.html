@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>看護国試 計算トレーナー</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f7f9fc;color:#1e293b;max-width:960px;margin:0 auto;padding:76px 16px 40px;line-height:1.65}
+header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:rgba(255,255,255,.72);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid rgba(148,163,184,.25)}
+header a{color:#1e293b;text-decoration:none;font-weight:700}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a,.help-btn{padding:7px 14px;border-radius:999px;background:#fff;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(15,23,42,.06);font-size:14px;cursor:pointer;color:#1e293b}
+.card{background:#fff;border:1px solid #eef2f7;border-radius:20px;padding:20px;margin-bottom:18px;box-shadow:0 8px 28px rgba(15,23,42,.07)}
+.sub{color:#475569}.pill{display:inline-block;background:#e0f2fe;color:#0369a1;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tab{border:1px solid #e2e8f0;background:#fff;color:#1e293b;padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:700;font-size:15px;box-shadow:0 2px 8px rgba(15,23,42,.05)}.tab.active{background:#2563eb;color:#fff;border-color:#2563eb}
+.toolbar,.grid,.actions{display:flex;flex-wrap:wrap;gap:12px}.toolbar{padding-bottom:14px;border-bottom:1px solid #eef2f7;margin-bottom:14px}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;flex:1 1 200px}
+input,select{padding:11px 14px;border-radius:999px;border:1px solid #cbd5e1;font-size:16px;background:#fff;color:#1e293b;width:100%}
+button.btn{padding:11px 20px;border-radius:999px;border:none;font-size:16px;font-weight:700;cursor:pointer}.btn-primary{background:#2563eb;color:#fff}.btn-soft{background:#eef2ff;color:#1e3a8a}.btn-ghost{background:#fff;border:1px solid #e2e8f0;color:#475569}
+.actions{margin-top:16px}.quiz-box{margin-top:16px;padding:16px;border-radius:16px;background:#f8fafc;border:1px dashed #94a3b8;display:none}.quiz-prompt{font-weight:700;margin-bottom:12px}
+.steps{display:grid;gap:10px}.step{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:12px 14px;border-radius:16px;background:#f8fafc;border-left:4px solid #2563eb}.step-no{font-weight:700;color:#2563eb}.step-expr{font-family:ui-monospace,monospace;white-space:pre-wrap;overflow-x:auto}
+.ans-banner{margin-top:14px;padding:14px 16px;border-radius:16px;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}.ans-neutral{background:#e0f2fe;color:#0369a1}.ans-ok{background:#dcfce7;color:#166534}.ans-ng{background:#fee2e2;color:#991b1b}
+.warn{margin-top:12px;font-size:14px;color:#475569}.history-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}.stat-cell{background:#f8fafc;border:1px solid #eef2f7;border-radius:16px;padding:10px 12px;font-size:14px}
+dialog{border:none;border-radius:20px;max-width:min(92vw,560px);padding:24px;box-shadow:0 20px 60px rgba(15,23,42,.25)}dialog::backdrop{background:rgba(15,23,42,.45)}
+@media(max-width:560px){body{padding:118px 12px 32px}header{align-items:flex-start;flex-direction:column;gap:8px}label{flex:1 1 100%}.actions button{flex:1 1 100%}.step{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a href="https://kangobansou.github.io/">🩺 看護サポート</a><nav class="nav"><a href="https://kangobansou.github.io/">🏠 ホームへ戻る</a><button type="button" class="help-btn" onclick="openHelp()">？ 使い方</button></nav></header>
+<h1>看護国試 計算トレーナー</h1>
+<p class="sub">点滴滴下・酸素ボンベ・希釈・体重換算・インスリン単位（途中式ステップ表示＆ランダム出題）<br>計算は、単位をそろえて、最後に検算する。その順番を練習するツールです。</p>
+<p><span class="pill" id="overallPill">正答率 0% (0/0)</span></p>
+<dialog id="help"><h2>？ 計算トレーナーの使い方</h2><ol><li>計算種別タブと設問モード、端数処理を選ぶ</li><li>数値を入れて「計算・途中式を表示」で根拠を確認する</li><li>「ランダム出題」で問題に答え、「解答判定」で途中式を開く</li></ol><p>酸素ボンベは、残量＝容量×（圧力−残圧控除）÷14.7（満圧）×安全係数0.8 で計算します。問題文に別の指示があれば、問題文を優先してください。</p><p>インスリンは単位（U）とmLを混同しないこと。専用シリンジか、生食希釈後の濃度（単位/mL）かを確認してください。</p><button class="btn btn-primary" onclick="document.getElementById('help').close()">閉じる</button></dialog>
+
+<nav class="tabs" id="tabs"></nav>
+<section class="card">
+<div class="toolbar">
+<label>問題文の端数処理<select id="rounding"><option value="round1">四捨五入（小数第1位）</option><option value="round0" selected>四捨五入（整数）</option><option value="floor0">切り捨て（整数）</option><option value="ceil0">切り上げ（整数）</option><option value="raw2">そのまま（小数第2位まで）</option></select></label>
+<label>設問モード<select id="subMode"></select></label>
+</div>
+<div class="grid" id="inputs"></div>
+<div class="actions"><button class="btn btn-primary" id="calcBtn">計算・途中式を表示</button><button class="btn btn-soft" id="quizBtn">ランダム出題</button><button class="btn btn-ghost" id="resetStatsBtn">記録リセット</button></div>
+<div class="quiz-box" id="quizBox"><div class="quiz-prompt" id="quizPrompt"></div><div class="actions" style="margin-top:0"><label>解答を入力（<span id="unitHint"></span>）<input type="number" step="any" id="userAnswer" placeholder="数値を入力"></label><button class="btn btn-primary" id="judgeBtn">解答判定</button></div></div>
+</section>
+<section class="card"><h2>途中式ステップ</h2><div class="steps" id="steps"></div><div class="ans-banner ans-neutral" id="ansBanner"><span>条件を入力して「計算・途中式を表示」を押してください。</span></div><p class="warn" id="trapNote"></p></section>
+<section class="card"><h2>種別ごとの弱点記録</h2><div class="history-grid" id="historyGrid"></div></section>
+
+<script>
+const STORAGE_KEY="kango_calc_trainer_v2";
+const MODES=[
+{id:"drip",label:"点滴滴下",unit:"滴/分",subModes:[{id:"rate",label:"滴下数（滴/分）を求める"},{id:"time",label:"投与時間（分）を求める"}],trap:"罠：成人一般は20滴/mL、小児・輸液セット等は60滴/mL。時間は必ず「分」に換算してから割る。"},
+{id:"o2",label:"酸素ボンベ残量",unit:"分",subModes:[{id:"usable",label:"使用可能時間（分）を求める"},{id:"remainL",label:"残量（L）を求める"}],trap:"罠：残量＝容量×（圧力−残圧控除）÷14.7（満圧）×安全係数0.8。問題文に別の指示があれば問題文を優先する。"},
+{id:"dilution",label:"希釈計算",unit:"mL",subModes:[{id:"addWater",label:"追加する希釈液量（mL）を求める"},{id:"finalVol",label:"希釈後の総量（mL）を求める"}],trap:"罠：C1×V1 = C2×V2 で出るのは「希釈後の総量」。原液量を引いて「追加する水・生食量」を出すのを忘れない。"},
+{id:"weight",label:"体重換算",unit:"mg",subModes:[{id:"single",label:"1回投与量（mg）を求める"},{id:"daily",label:"1日総投与量（mg）を求める"}],trap:"罠：μg → mg は1000で割る。1日量（mg/kg/日）か1回量（mg/kg/回）か、分割回数を確認する。"},
+{id:"insulin",label:"インスリン単位",unit:"mL",subModes:[{id:"mlFromU",label:"採取する液量（mL）を求める（U-100基準）"},{id:"unitsPerHr",label:"シリンジポンプ投与速度（単位/時）"}],trap:"罠：単位（U）とmLを混同しない。インスリン専用シリンジか、生食希釈後の濃度（単位/mL）かを必ず確認する。"}];
+const state={modeId:"drip",subModeId:"rate",quiz:null,stats:JSON.parse(localStorage.getItem(STORAGE_KEY)||"null")||{total:0,correct:0,byMode:Object.fromEntries(MODES.map(m=>[m.id,{total:0,correct:0}]))}};
+MODES.forEach(m=>{if(!state.stats.byMode[m.id])state.stats.byMode[m.id]={total:0,correct:0}});
+const $=id=>document.getElementById(id);
+const tabsEl=$("tabs"),subModeEl=$("subMode"),inputsEl=$("inputs"),stepsEl=$("steps"),ansBannerEl=$("ansBanner"),trapNoteEl=$("trapNote"),quizBoxEl=$("quizBox"),quizPromptEl=$("quizPrompt"),unitHintEl=$("unitHint"),userAnswerEl=$("userAnswer");
+function getMode(){return MODES.find(m=>m.id===state.modeId)}
+function roundValue(v){const r=$("rounding").value;if(r==="round1")return Math.round(v*10)/10;if(r==="floor0")return Math.floor(v);if(r==="ceil0")return Math.ceil(v);if(r==="raw2")return Math.round(v*100)/100;return Math.round(v)}
+function renderTabs(){tabsEl.innerHTML="";MODES.forEach(m=>{const b=document.createElement("button");b.className="tab"+(m.id===state.modeId?" active":"");b.textContent=m.label;b.onclick=()=>{state.modeId=m.id;state.subModeId=m.subModes[0].id;state.quiz=null;quizBoxEl.style.display="none";syncSubModes();renderInputs();runCalc();renderTabs()};tabsEl.appendChild(b)})}
+function syncSubModes(){const m=getMode();subModeEl.innerHTML=m.subModes.map(s=>`<option value="${s.id}">${s.label}</option>`).join("");subModeEl.value=state.subModeId;trapNoteEl.textContent=m.trap}
+function renderInputs(p={}){const m=getMode(),s=state.subModeId;let h="";
+if(m.id==="drip"&&s==="rate"){h=`<label>輸液量 (mL)<input id="vol" type="number" step="any" value="${p.vol??500}"></label><label>投与時間 (時間)<input id="hr" type="number" step="any" value="${p.hr??5}"></label><label>滴下係数 (滴/mL)<select id="factor"><option value="20" ${(p.factor??20)==20?"selected":""}>20（成人一般）</option><option value="60" ${(p.factor??20)==60?"selected":""}>60（小児・輸液セット）</option></select></label>`}
+else if(m.id==="drip"){h=`<label>輸液量 (mL)<input id="vol" type="number" step="any" value="${p.vol??500}"></label><label>滴下数 (滴/分)<input id="gtt" type="number" step="any" value="${p.gtt??25}"></label><label>滴下係数 (滴/mL)<input id="factor" type="number" step="any" value="${p.factor??20}"></label>`}
+else if(m.id==="o2"){h=`<label>ボンベ内容積 (L)<input id="cap" type="number" step="any" value="${p.cap??500}"></label><label>圧力計の読み (MPa)<input id="mpa" type="number" step="any" value="${p.mpa??10}"></label><label>残圧控除 (MPa)<input id="reserve" type="number" step="any" value="${p.reserve??0}"></label><label>酸素流量 (L/分)<input id="flow" type="number" step="any" value="${p.flow??3}"></label>`}
+else if(m.id==="dilution"){h=`<label>原液濃度 C1 (%)<input id="c1" type="number" step="any" value="${p.c1??10}"></label><label>原液量 V1 (mL)<input id="v1" type="number" step="any" value="${p.v1??20}"></label><label>目標濃度 C2 (%)<input id="c2" type="number" step="any" value="${p.c2??2}"></label>`}
+else if(m.id==="weight"){h=`<label>体重 (kg)<input id="bw" type="number" step="any" value="${p.bw??60}"></label><label>指示量<input id="dose" type="number" step="any" value="${p.dose??5}"></label><label>指示量の単位<select id="doseUnit"><option value="mg_kg" ${(p.doseUnit??"mg_kg")==="mg_kg"?"selected":""}>mg/kg</option><option value="ug_kg" ${(p.doseUnit??"mg_kg")==="ug_kg"?"selected":""}>μg/kg</option></select></label><label>分割回数（1日量算出時）<input id="divCount" type="number" step="1" value="${p.divCount??3}"></label>`}
+else if(m.id==="insulin"&&s==="mlFromU"){h=`<label>指示単位 (U)<input id="units" type="number" step="any" value="${p.units??12}"></label><label>製剤濃度 (U/mL)<input id="conc" type="number" step="any" value="${p.conc??100}"></label>`}
+else{h=`<label>希釈液中の総単位 (U)<input id="totalU" type="number" step="any" value="${p.totalU??50}"></label><label>希釈液の総量 (mL)<input id="totalMl" type="number" step="any" value="${p.totalMl??50}"></label><label>ポンプ速度 (mL/時)<input id="rateMl" type="number" step="any" value="${p.rateMl??3}"></label>`}
+inputsEl.innerHTML=h}
+function val(id){return Number($(id).value)}
+function computeSteps(){const m=getMode(),s=state.subModeId;let steps=[],raw=0,unit=m.unit;
+if(m.id==="drip"&&s==="rate"){const vol=val("vol"),hr=val("hr"),f=val("factor"),mins=hr*60;raw=vol*f/mins;steps=[{no:"Step 1",expr:`時間を分に換算: ${hr}時間 × 60 = ${mins}分`},{no:"Step 2",expr:`総滴下数: ${vol}mL × ${f}滴/mL = ${vol*f}滴`},{no:"Step 3",expr:`1分あたり: ${vol*f} ÷ ${mins} = ${raw.toFixed(3)} 滴/分`}];unit="滴/分"}
+else if(m.id==="drip"){const vol=val("vol"),gtt=val("gtt"),f=val("factor"),tot=vol*f;raw=tot/gtt;steps=[{no:"Step 1",expr:`総滴下数: ${vol}mL × ${f}滴/mL = ${tot}滴`},{no:"Step 2",expr:`所要時間: ${tot} ÷ ${gtt} = ${raw.toFixed(2)}分（約${(raw/60).toFixed(2)}時間）`}];unit="分"}
+else if(m.id==="o2"){const cap=val("cap"),mpa=val("mpa"),res=val("reserve"),flow=val("flow"),eff=Math.max(0,mpa-res),before=cap*eff/14.7,remain=before*0.8;steps=[{no:"Step 1",expr:`有効圧力: ${mpa}MPa − 残圧控除${res}MPa = ${eff}MPa`},{no:"Step 2",expr:`残量: ${cap}L × ${eff}MPa ÷ 14.7（満圧） = ${before.toFixed(2)}L`},{no:"Step 3",expr:`安全係数0.8: ${before.toFixed(2)} × 0.8 = ${remain.toFixed(2)}L（使い切る前に交換）`}];if(s==="usable"){raw=remain/flow;steps.push({no:"Step 4",expr:`使用可能時間: ${remain.toFixed(2)}L ÷ ${flow}L/分 = ${raw.toFixed(2)}分（約${(raw/60).toFixed(2)}時間）`});unit="分"}else{raw=remain;unit="L"}}
+else if(m.id==="dilution"){const c1=val("c1"),v1=val("v1"),c2=val("c2"),v2=c1*v1/c2,add=v2-v1;steps=[{no:"Step 1",expr:`希釈後の総量 V2 = (C1×V1) ÷ C2 = (${c1} × ${v1}) ÷ ${c2} = ${v2.toFixed(2)}mL`},{no:"Step 2",expr:`追加する希釈液量 = V2 − V1 = ${v2.toFixed(2)} − ${v1} = ${add.toFixed(2)}mL`}];if(s==="finalVol"){raw=v2;unit="mL（総量）"}else{raw=add;unit="mL（追加量）"}}
+else if(m.id==="weight"){const bw=val("bw"),dose=val("dose"),du=$("doseUnit").value,div=Math.max(1,val("divCount")),base=bw*dose,mg=du==="ug_kg"?base/1000:base;steps=[{no:"Step 1",expr:`体重×指示量: ${bw}kg × ${dose} = ${base} ${du==="ug_kg"?"μg":"mg"}`},{no:"Step 2",expr:du==="ug_kg"?`mg換算: ${base} ÷ 1000 = ${mg}mg`:`単位確認: そのまま ${mg}mg`}];raw=mg;if(s==="daily"){steps.push({no:"Step 3",expr:`1日量: ${mg}mg（${div}回分割なら1回 ${(mg/div).toFixed(2)}mg）`});unit="mg/日"}else{steps.push({no:"Step 3",expr:`1回量: ${mg}mg`});unit="mg/回"}}
+else if(m.id==="insulin"&&s==="mlFromU"){const u=val("units"),c=val("conc");raw=u/c;steps=[{no:"Step 1",expr:`液量(mL) = 指示単位 ÷ 製剤濃度 = ${u}U ÷ ${c}U/mL = ${raw.toFixed(3)}mL`},{no:"検算",expr:`${raw.toFixed(3)}mL × ${c}U/mL ≒ ${u}U に戻るか確認`}];unit="mL"}
+else{const tu=val("totalU"),tm=val("totalMl"),r=val("rateMl"),c=tu/tm;raw=c*r;steps=[{no:"Step 1",expr:`希釈濃度: ${tu}U ÷ ${tm}mL = ${c.toFixed(3)} U/mL`},{no:"Step 2",expr:`投与速度: ${c.toFixed(3)} U/mL × ${r} mL/時 = ${raw.toFixed(2)} U/時`}];unit="U/時"}
+return{steps,raw,ans:roundValue(raw),unit}}
+function showSteps(steps){stepsEl.innerHTML=steps.map(st=>`<div class="step"><div class="step-no">${st.no}</div><div class="step-expr">${st.expr}</div></div>`).join("")}
+function runCalc(){const c=computeSteps();showSteps(c.steps);ansBannerEl.className="ans-banner ans-neutral";ansBannerEl.innerHTML=`<span>計算結果（選択中の端数処理適用）</span><span>${c.ans} ${c.unit}</span>`}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function startQuiz(){const m=getMode();state.subModeId=pick(m.subModes).id;syncSubModes();let p={},prompt="";
+if(m.id==="drip"&&state.subModeId==="rate"){p={vol:pick([250,500,1000]),hr:pick([4,5,6,8]),factor:Math.random()<0.75?20:60};prompt=`${p.vol}mLの輸液を${p.hr}時間で投与する。滴下係数${p.factor}滴/mLのときの1分間の滴下数を求めよ。`}
+else if(m.id==="drip"){p={vol:500,gtt:pick([20,25,30,40]),factor:20};prompt=`${p.vol}mLの輸液を${p.gtt}滴/分で投与する（滴下係数${p.factor}滴/mL）。投与時間（分）を求めよ。`}
+else if(m.id==="o2"){p={cap:pick([500,1500]),mpa:pick([6,10,12,15]),reserve:Math.random()<0.5?0:1,flow:pick([2,3,5])};prompt=`内容積${p.cap}Lの酸素ボンベ（圧力${p.mpa}MPa、残圧控除${p.reserve}MPa、満圧14.7MPa・安全係数0.8）を${p.flow}L/分で投与する。${state.subModeId==="usable"?"使用可能時間（分）":"残量（L）"}を求めよ。`}
+else if(m.id==="dilution"){p={c1:10,v1:pick([10,20,30]),c2:2};prompt=`${p.c1}%原液${p.v1}mLを${p.c2}%に希釈する。${state.subModeId==="finalVol"?"希釈後の総量":"追加する希釈液量"}（mL）を求めよ。`}
+else if(m.id==="weight"){p={bw:pick([45,50,60,70]),dose:pick([5,10,15]),doseUnit:"mg_kg",divCount:3};prompt=`体重${p.bw}kgの患者に${p.dose}mg/kgを投与する。投与量（mg）を求めよ。`}
+else if(m.id==="insulin"&&state.subModeId==="mlFromU"){p={units:pick([6,8,12,16]),conc:100};prompt=`インスリン${p.units}単位（${p.conc}U/mL製剤）を投与する。採取する液量（mL）を求めよ。`}
+else{p={totalU:50,totalMl:50,rateMl:pick([2,3,4,5])};prompt=`インスリン${p.totalU}単位/生食${p.totalMl}mLを${p.rateMl}mL/時で投与する。1時間あたりの投与単位（U/時）を求めよ。`}
+renderInputs(p);const c=computeSteps();state.quiz={ans:c.ans,unit:c.unit,steps:c.steps};quizPromptEl.textContent=prompt;unitHintEl.textContent=c.unit;userAnswerEl.value="";quizBoxEl.style.display="block";showSteps([{no:"ヒント",expr:"先に自力で計算し、「解答判定」を押すと途中式が開きます。"}]);ansBannerEl.className="ans-banner ans-neutral";ansBannerEl.innerHTML="<span>出題中</span><span>解答待ち</span>"}
+function judgeQuiz(){if(!state.quiz)return;const input=Number(userAnswerEl.value),tol=Math.max(0.2,Math.abs(state.quiz.ans)*0.03),ok=!Number.isNaN(input)&&Math.abs(input-state.quiz.ans)<=tol;state.stats.total++;const b=state.stats.byMode[state.modeId];b.total++;if(ok){state.stats.correct++;b.correct++}localStorage.setItem(STORAGE_KEY,JSON.stringify(state.stats));renderStats();showSteps(state.quiz.steps);ansBannerEl.className="ans-banner "+(ok?"ans-ok":"ans-ng");ansBannerEl.innerHTML=`<span>${ok?"◎ 正解":"× 不正解（あなたの入力: "+(Number.isNaN(input)?"未入力":input)+"）"}</span><span>正答目安: ${state.quiz.ans} ${state.quiz.unit}</span>`}
+function renderStats(){const rate=state.stats.total?Math.round(state.stats.correct/state.stats.total*100):0;$("overallPill").textContent=`正答率 ${rate}% (${state.stats.correct}/${state.stats.total})`;$("historyGrid").innerHTML=MODES.map(m=>{const b=state.stats.byMode[m.id]||{total:0,correct:0},r=b.total?Math.round(b.correct/b.total*100):0;return`<div class="stat-cell"><strong>${m.label}</strong><br>${r}%（${b.correct}/${b.total}）</div>`}).join("")}
+$("calcBtn").onclick=()=>{state.quiz=null;quizBoxEl.style.display="none";runCalc()};
+$("quizBtn").onclick=startQuiz;$("judgeBtn").onclick=judgeQuiz;
+$("rounding").onchange=()=>{if(!state.quiz)runCalc()};
+subModeEl.onchange=e=>{state.subModeId=e.target.value;state.quiz=null;quizBoxEl.style.display="none";trapNoteEl.textContent=getMode().trap;renderInputs();runCalc()};
+$("resetStatsBtn").onclick=()=>{state.stats={total:0,correct:0,byMode:Object.fromEntries(MODES.map(m=>[m.id,{total:0,correct:0}]))};localStorage.setItem(STORAGE_KEY,JSON.stringify(state.stats));renderStats()};
+function openHelp(){$("help").showModal()}
+renderTabs();syncSubModes();renderInputs();runCalc();renderStats();
+if(!localStorage.getItem("keisan_help_seen")){openHelp();localStorage.setItem("keisan_help_seen","1")}
+</script>
+<script data-goatcounter="https://kangobansou.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

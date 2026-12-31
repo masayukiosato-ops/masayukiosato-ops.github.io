@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>看サポ | 患者情報入力（匿名化・学習用）</title>
+  <style>
+    :root {
+      --bg-base: #f4f7f7;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --primary-text: #0f766e;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-text: #92400e;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-soft: #fef2f2;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 120px; /* モバイル下部固定バー用余白 */
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 固定ヘッダー＆プライバシーバナー */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-bar {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-title h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* プライバシー警告バナー */
+    .privacy-banner {
+      background: var(--amber-bg);
+      border-top: 2px solid var(--amber);
+      border-bottom: 1px solid var(--amber-border);
+      padding: 10px 16px;
+    }
+
+    .privacy-banner-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .privacy-warning-text {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--amber-text);
+    }
+
+    .privacy-warning-icon {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .consent-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--amber-border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .consent-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .consent-row span {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .consent-status-badge {
+      margin-left: auto;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .consent-status-badge.locked {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .consent-status-badge.unlocked {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+    }
+
+    /* メインコンテナ */
+    .container {
+      max-width: 960px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* カード */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    .card-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* フォームグリッド */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .vitals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .vitals-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 860px) {
+      .vitals-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    /* フォーム要素 */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .label-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .label-tag.so {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.55;
+    }
+
+    .input-with-unit {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-with-unit input {
+      padding-right: 48px;
+    }
+
+    .unit-label {
+      position: absolute;
+      right: 10px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      pointer-events: none;
+      font-weight: 600;
+    }
+
+    .field-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* リアルタイム個人情報警告ボックス */
+    .pii-alert-box {
+      display: none;
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      color: var(--amber-text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pii-alert-box.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .pii-alert-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .pii-alert-list {
+      list-style: disc;
+      padding-left: 20px;
+      font-size: 0.84rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* フィールド単位の警告表示 */
+    .field.has-pii input,
+    .field.has-pii textarea {
+      border-color: var(--amber);
+      background-color: #fffdf5;
+    }
+
+    .field-pii-msg {
+      display: none;
+      font-size: 0.76rem;
+      color: var(--amber-text);
+      font-weight: 600;
+      background: var(--amber-bg);
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--amber-border);
+    }
+
+    .field.has-pii .field-pii-msg {
+      display: block;
+    }
+
+    /* ボタン */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, opacity 0.15s, transform 0.05s;
+      font-family: inherit;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--primary-soft);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-amber {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: #fef3c7;
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+    }
+
+    /* 下部アクションバー */
+    .action-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .action-buttons-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .action-buttons-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 860px) {
+      .action-buttons-row {
+        grid-template-columns: 1.4fr 1.1fr 1.2fr 0.9fr;
+      }
+    }
+
+    .lock-hint {
+      font-size: 0.8rem;
+      color: var(--amber-text);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lock-hint.hidden {
+      display: none;
+    }
+
+    .save-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* プレビューモーダル */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .modal-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* トースト通知 */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 420px);
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+      animation: slideUp 0.2s ease;
+    }
+
+    .toast.success {
+      background: var(--primary);
+    }
+
+    .toast.warning {
+      background: var(--amber);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* フッター */
+    .footer {
+      max-width: 960px;
+      margin: 24px auto 0;
+      padding: 0 16px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 上部固定ヘッダー＆プライバシーバナー -->
+  <header class="top-header">
+    <div class="brand-bar">
+      <div class="brand-title">
+        <span class="brand-badge">看サポ</span>
+        <div>
+          <h1>患者情報入力（匿名化・学習用）</h1>
+          <div class="brand-subtitle">看護実習記録・アセスメント整理支援フォーム</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-amber btn-sm" id="btnSample">
+          サンプルデータを入れる（動作確認用）
+        </button>
+      </div>
+    </div>
+
+    <!-- プライバシー保護・教育用バナー -->
+    <div class="privacy-banner" role="alert">
+      <div class="privacy-banner-inner">
+        <div class="privacy-warning-text">
+          <svg class="privacy-warning-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>個人を特定できる情報（実名・住所・電話番号・生年月日・カルテ番号・特定の施設名など）は絶対に入力しないでください。</span>
+        </div>
+        <label class="consent-row" for="anonymityConsent">
+          <input type="checkbox" id="anonymityConsent">
+          <span>匿名化を確認しました（学習・実習記録整理のみに使用）</span>
+          <span class="consent-status-badge locked" id="consentBadge">出力ロック中</span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインフォーム -->
+  <main class="container">
+    <form id="patientForm" autocomplete="off">
+
+      <!-- 個人情報混入 リアルタイム警告サマリー -->
+      <div id="piiAlertSummary" class="pii-alert-box" role="status" aria-live="polite">
+        <div class="pii-alert-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>個人を特定できる可能性がある表現が検出されました（確認してください）</span>
+        </div>
+        <ul class="pii-alert-list" id="piiAlertList"></ul>
+      </div>
+
+      <!-- セクション1: 基本属性（匿名化形式） -->
+      <section class="card" aria-labelledby="sec-basic">
+        <div class="card-header">
+          <h2 class="card-title" id="sec-basic"><span class="card-title-dot"></span>基本属性（匿名化）</h2>
+          <span class="card-hint">実名や生年月日は入力しない</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-3">
+            <div class="field" data-check-pii="患者ラベル">
+              <label for="patientLabel">患者ラベル <span class="label-tag">必須目安</span></label>
+              <input type="text" id="patientLabel" placeholder="例：A氏 / B氏 / 症例1">
+              <span class="field-pii-msg"></span>
+            </div>
+
+            <div class="field">
+              <label for="ageGroup">年代</label>
+              <select id="ageGroup">
+                <option value="">選択してください</option>
+                <option value="10歳未満">10歳未満</option>
+                <option value="10代">10代</option>
+                <option value="20代">20代</option>
+                <option value="30代">30代</option>
+                <option value="40代">40代</option>
+                <option value="50代">50代</option>
+                <option value="60代前半">60代前半</option>
+                <option value="60代後半">60代後半</option>
+                <option value="70代前半">70代前半</option>
+                <option value="70代後半">70代後半</option>
+                <option value="80代前半">80代前半</option>
+                <option value="80代後半">80代後半</option>
+                <option value="90代以上">90代以上</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="gender">性別</label>
+              <select id="gender">
+                <option value="">未選択</option>
+                <option value="男性">男性</option>
+                <option value="女性">女性</option>
+                <option value="その他・未選択">その他・未選択</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="carePhase">入院・療養の区分</label>
+              <select id="carePhase">
+                <option value="">選択してください</option>
+                <option value="急性期">急性期</option>
+                <option value="回復期">回復期</option>
+                <option value="慢性期">慢性期</option>
+                <option value="在宅">在宅</option>
+                <option value="施設">施設</option>
+                <option value="外来">外来</option>
+              </select>
+            </div>
+
+            <div class="field" data-check-pii="主疾患・状態">
+              <label for="mainDiagnosis">主疾患・状態</label>
+              <input type="text" id="mainDiagnosis" placeholder="例：誤嚥性肺炎、慢性心不全の増悪">
+              <span class="field-pii-msg"></span>
+            </div>
+          </div>
+
+          <div class="field" data-check-pii="既往歴・アレルギー">
+            <label for="pastHistory">既往歴・アレルギー</label>
+            <input type="text" id="pastHistory" placeholder="例：高血圧症、2型糖尿病、ペニシリン系抗菌薬で発疹あり">
+            <span class="field-pii-msg"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- セクション2: バイタルサイン -->
+      <section class="card" aria-labelledby="sec-vitals">
+        <div class="card-header">
+          <h2 class="card-title" id="sec-vitals"><span class="card-title-dot"></span>バイタルサイン</h2>
+          <span class="card-hint">数値のみ入力</span>
+        </div>
+        <div class="card-body">
+          <div class="vitals-grid">
+            <div class="field">
+              <label for="vitalTemp">体温</label>
+              <div class="input-with-unit">
+                <input type="number" id="vitalTemp" step="0.1" min="30" max="45" placeholder="36.5" inputmode="decimal">
+                <span class="unit-label">℃</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="vitalPulse">脈拍</label>
+              <div class="input-with-unit">
+                <input type="number" id="vitalPulse" step="1" min="20" max="250" placeholder="72" inputmode="numeric">
+                <span class="unit-label">回/分</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="vitalResp">呼吸数</label>
+              <div class="input-with-unit">
+                <input type="number" id="vitalResp" step="1" min="5" max="80" placeholder="16" inputmode="numeric">
+                <span class="unit-label">回/分</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="vitalBpSys">血圧（上）</label>
+              <div class="input-with-unit">
+                <input type="number" id="vitalBpSys" step="1" min="40" max="300" placeholder="124" inputmode="numeric">
+                <span class="unit-label">mmHg</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="vitalBpDia">血圧（下）</label>
+              <div class="input-with-unit">
+                <input type="number" id="vitalBpDia" step="1" min="20" max="200" placeholder="76" inputmode="numeric">
+                <span class="unit-label">mmHg</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="vitalSpo2">SpO₂</label>
+              <div class="input-with-unit">
+                <input type="number" id="vitalSpo2" step="1" min="50" max="100" placeholder="98" inputmode="numeric">
+                <span class="unit-label">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- セクション3: S情報 / O情報 -->
+      <section class="card" aria-labelledby="sec-so">
+        <div class="card-header">
+          <h2 class="card-title" id="sec-so"><span class="card-title-dot"></span>アセスメント情報（S・O情報）</h2>
+          <span class="card-hint">固有名詞は「〇〇」「長女」等に置き換える</span>
+        </div>
+        <div class="card-body">
+          <div class="field" data-check-pii="S情報（主観的情報）">
+            <label for="subjectiveInfo"><span class="label-tag so">S</span> 主観的情報（本人や家族の発言）</label>
+            <textarea id="subjectiveInfo" rows="4" placeholder="例：「夜中に咳が出て眠れなかった」「飲み込むときに少しむせる感じがする」（本人）&#10;「最近は食事の量が減っていて心配」（長女）"></textarea>
+            <span class="field-pii-msg"></span>
+          </div>
+
+          <div class="field" data-check-pii="O情報（客観的情報）">
+            <label for="objectiveInfo"><span class="label-tag so">O</span> 客観的情報（観察所見・身体状況）</label>
+            <textarea id="objectiveInfo" rows="4" placeholder="例：意識清明（JCS 0）。両側下肺野で湿性ラ音聴取。咽頭部に少量の白色粘稠痰あり。食後に湿性嗄声みられる。皮膚はやや乾燥、浮腫なし。"></textarea>
+            <span class="field-pii-msg"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- セクション4: 治療・検査・生活背景 -->
+      <section class="card" aria-labelledby="sec-context">
+        <div class="card-header">
+          <h2 class="card-title" id="sec-context"><span class="card-title-dot"></span>治療・検査データ・生活背景</h2>
+          <span class="card-hint">キーパーソンは続柄のみ記載</span>
+        </div>
+        <div class="card-body">
+          <div class="field" data-check-pii="治療・内服・主な検査データの要点">
+            <label for="treatmentLabs">治療・内服・主な検査データの要点</label>
+            <textarea id="treatmentLabs" rows="4" placeholder="例：抗菌薬点滴（〇日目）、酸素投与（経鼻カニューレ1L/分）。&#10;血液検査：WBC 11,200 /μL、CRP 6.8 mg/dL、Alb 3.2 g/dL。&#10;画像：胸部X線で右下肺野に浸潤影あり。"></textarea>
+            <span class="field-pii-msg"></span>
+          </div>
+
+          <div class="field" data-check-pii="生活・心理社会的背景">
+            <label for="socialBackground">生活・心理社会的背景（ADL・キーパーソン・性格・趣味など）</label>
+            <textarea id="socialBackground" rows="4" placeholder="例：入院前は室内杖歩行で自立、入浴は一部介助。要介護2。&#10;キーパーソン：長女（別居、週末に来院）。&#10;性格・趣味：穏やかで協調的。将棋と園芸が好き。「早く自宅に戻って花の手入れをしたい」と話している。"></textarea>
+            <span class="field-pii-msg"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- セクション5: 保存・連携・出力アクション -->
+      <section class="action-panel" aria-label="データ保存・出力操作">
+        <div class="lock-hint" id="lockHint">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>上部の「匿名化を確認しました」にチェックを入れると、保存・コピー機能が有効になります。</span>
+        </div>
+
+        <div class="action-buttons-row">
+          <button type="button" class="btn btn-primary" id="btnSave" disabled>
+            一時保存（localStorage）
+          </button>
+          <button type="button" class="btn btn-outline" id="btnLoad">
+            前回のデータを読み込む
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnCopy" disabled>
+            整形テキストをコピー
+          </button>
+          <button type="button" class="btn btn-danger-outline" id="btnClear">
+            入力内容をクリア
+          </button>
+        </div>
+
+        <div class="save-meta">
+          <span id="lastSavedInfo">最終保存：未保存</span>
+          <span>連携キー：<code>shared_nursing_assessment</code> / <code>patient_input_draft</code></span>
+        </div>
+      </section>
+
+    </form>
+  </main>
+
+  <footer class="footer">
+    <p>看護学生実習支援ツール「看サポ」 — 入力データはお使いの端末のブラウザ（localStorage）にのみ保存され、外部サーバーへ送信されません。</p>
+  </footer>
+
+  <!-- クリア確認モーダル（alert/confirm不使用） -->
+  <div class="modal-overlay" id="clearModal" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+    <div class="modal-content">
+      <div class="modal-title" id="clearModalTitle">入力内容をクリアしますか？</div>
+      <div class="modal-desc">フォームに入力された内容がすべて消去されます。（すでにlocalStorageへ保存済みのデータは削除されません）</div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btnCancelClear">キャンセル</button>
+        <button type="button" class="btn" style="background: var(--danger); color: #fff;" id="btnConfirmClear">クリアする</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知エリア -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // localStorage キー定義（既存看サポツールとの連携用 + 本フォーム下書き用）
+      const SHARED_KEY = 'shared_nursing_assessment';
+      const DRAFT_KEY = 'patient_input_draft';
+
+      // 要素参照
+      const form = document.getElementById('patientForm');
+      const consentCheckbox = document.getElementById('anonymityConsent');
+      const consentBadge = document.getElementById('consentBadge');
+      const lockHint = document.getElementById('lockHint');
+      const btnSave = document.getElementById('btnSave');
+      const btnLoad = document.getElementById('btnLoad');
+      const btnCopy = document.getElementById('btnCopy');
+      const btnClear = document.getElementById('btnClear');
+      const btnSample = document.getElementById('btnSample');
+      const lastSavedInfo = document.getElementById('lastSavedInfo');
+
+      const piiAlertSummary = document.getElementById('piiAlertSummary');
+      const piiAlertList = document.getElementById('piiAlertList');
+
+      const clearModal = document.getElementById('clearModal');
+      const btnCancelClear = document.getElementById('btnCancelClear');
+      const btnConfirmClear = document.getElementById('btnConfirmClear');
+      const toastContainer = document.getElementById('toastContainer');
+
+      // 入力フィールドID一覧
+      const fieldIds = [
+        'patientLabel',
+        'ageGroup',
+        'gender',
+        'carePhase',
+        'mainDiagnosis',
+        'pastHistory',
+        'vitalTemp',
+        'vitalPulse',
+        'vitalResp',
+        'vitalBpSys',
+        'vitalBpDia',
+        'vitalSpo2',
+        'subjectiveInfo',
+        'objectiveInfo',
+        'treatmentLabs',
+        'socialBackground'
+      ];
+
+      // 個人情報混入チェック用パターン
+      const piiPatterns = [
+        {
+          id: 'phone_hyphen',
+          regex: /0\d{1,4}-\d{1,4}-\d{4}/g,
+          label: '電話番号らしい数字列（ハイフンあり）'
+        },
+        {
+          id: 'phone_digits',
+          regex: /(?<!\d)\d{10,11}(?!\d)/g,
+          label: '電話番号らしい10〜11桁の連続数字'
+        },
+        {
+          id: 'date_slash',
+          regex: /(?:19|20)\d{2}[\/\-年]\d{1,2}[\/\-月]\d{1,2}日?/g,
+          label: '生年月日・具体的な日付らしい表記（西暦）'
+        },
+        {
+          id: 'date_era',
+          regex: /(?:昭和|平成|令和)\s*(?:元|\d{1,2})\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日/g,
+          label: '生年月日・具体的な日付らしい表記（和暦）'
+        },
+        {
+          id: 'facility_name',
+          regex: /[一-龥ぁ-んァ-ヶA-Za-z0-9]{2,}(?:病院|クリニック|診療所|医院|施設|ホーム|センター)/g,
+          label: '特定の施設名・医療機関名らしい固有名詞'
+        }
+      ];
+
+      /**
+       * トースト通知を表示
+       */
+      function showToast(message, type = 'default') {
+        const toast = document.createElement('div');
+        toast.className = 'toast' + (type !== 'default' ? ` ${type}` : '');
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 2800);
+      }
+
+      /**
+       * 匿名化同意チェックボックスの状態に応じてボタンの有効/無効を切り替え
+       */
+      function updateConsentState() {
+        const agreed = consentCheckbox.checked;
+        btnSave.disabled = !agreed;
+        btnCopy.disabled = !agreed;
+
+        if (agreed) {
+          consentBadge.textContent = '出力可能';
+          consentBadge.classList.remove('locked');
+          consentBadge.classList.add('unlocked');
+          lockHint.classList.add('hidden');
+        } else {
+          consentBadge.textContent = '出力ロック中';
+          consentBadge.classList.remove('unlocked');
+          consentBadge.classList.add('locked');
+          lockHint.classList.remove('hidden');
+        }
+      }
+
+      /**
+       * 個人情報混入のリアルタイムチェック
+       */
+      function checkPii() {
+        const checkFields = form.querySelectorAll('[data-check-pii]');
+        const warnings = [];
+
+        checkFields.forEach((wrapper) => {
+          const fieldName = wrapper.getAttribute('data-check-pii');
+          const input = wrapper.querySelector('input, textarea');
+          const msgEl = wrapper.querySelector('.field-pii-msg');
+          if (!input || !msgEl) return;
+
+          const text = input.value || '';
+          const matchedLabels = [];
+
+          piiPatterns.forEach((p) => {
+            p.regex.lastIndex = 0;
+            if (p.regex.test(text)) {
+              matchedLabels.push(p.label);
+            }
+          });
+
+          if (matchedLabels.length > 0) {
+            wrapper.classList.add('has-pii');
+            msgEl.textContent = `注意：${matchedLabels.join('、')}が含まれている可能性があります。`;
+            warnings.push(`【${fieldName}】${matchedLabels.join('、')}`);
+          } else {
+            wrapper.classList.remove('has-pii');
+            msgEl.textContent = '';
+          }
+        });
+
+        if (warnings.length > 0) {
+          piiAlertList.innerHTML = '';
+          warnings.forEach((w) => {
+            const li = document.createElement('li');
+            li.textContent = w;
+            piiAlertList.appendChild(li);
+          });
+          piiAlertSummary.classList.add('show');
+        } else {
+          piiAlertSummary.classList.remove('show');
+          piiAlertList.innerHTML = '';
+        }
+      }
+
+      /**
+       * フォームの入力値をオブジェクトとして取得
+       */
+      function collectFormData() {
+        const getVal = (id) => {
+          const el = document.getElementById(id);
+          return el ? el.value.trim() : '';
+        };
+
+        const vitals = {
+          temp: getVal('vitalTemp'),
+          pulse: getVal('vitalPulse'),
+          resp: getVal('vitalResp'),
+          bpSys: getVal('vitalBpSys'),
+          bpDia: getVal('vitalBpDia'),
+          spo2: getVal('vitalSpo2')
+        };
+
+        return {
+          patientLabel: getVal('patientLabel'),
+          ageGroup: getVal('ageGroup'),
+          gender: getVal('gender'),
+          carePhase: getVal('carePhase'),
+          mainDiagnosis: getVal('mainDiagnosis'),
+          pastHistory: getVal('pastHistory'),
+          vitals: vitals,
+          subjectiveInfo: getVal('subjectiveInfo'),
+          objectiveInfo: getVal('objectiveInfo'),
+          treatmentLabs: getVal('treatmentLabs'),
+          socialBackground: getVal('socialBackground'),
+          updatedAt: new Date().toISOString()
+        };
+      }
+
+      /**
+       * 取得したオブジェクトをフォームへ反映
+       */
+      function applyFormData(data) {
+        if (!data || typeof data !== 'object') return;
+
+        const setVal = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.value = val !== undefined && val !== null ? String(val) : '';
+        };
+
+        setVal('patientLabel', data.patientLabel || '');
+        setVal('ageGroup', data.ageGroup || '');
+        setVal('gender', data.gender || '');
+        setVal('carePhase', data.carePhase || '');
+        setVal('mainDiagnosis', data.mainDiagnosis || '');
+        setVal('pastHistory', data.pastHistory || '');
+
+        const v = data.vitals || {};
+        setVal('vitalTemp', v.temp || '');
+        setVal('vitalPulse', v.pulse || '');
+        setVal('vitalResp', v.resp || '');
+        setVal('vitalBpSys', v.bpSys || '');
+        setVal('vitalBpDia', v.bpDia || '');
+        setVal('vitalSpo2', v.spo2 || '');
+
+        setVal('subjectiveInfo', data.subjectiveInfo || '');
+        setVal('objectiveInfo', data.objectiveInfo || '');
+        setVal('treatmentLabs', data.treatmentLabs || '');
+        setVal('socialBackground', data.socialBackground || '');
+
+        if (data.updatedAt) {
+          updateLastSavedLabel(data.updatedAt);
+        }
+
+        checkPii();
+      }
+
+      /**
+       * 最終保存時刻の表示更新
+       */
+      function updateLastSavedLabel(isoString) {
+        try {
+          const d = new Date(isoString);
+          if (isNaN(d.getTime())) return;
+          const formatted = d.toLocaleString('ja-JP', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+          lastSavedInfo.textContent = `最終保存：${formatted}`;
+        } catch (e) {
+          lastSavedInfo.textContent = '最終保存：記録あり';
+        }
+      }
+
+      /**
+       * localStorageへ一時保存（既存看サポツール連携用キー + 下書きキー）
+       */
+      function saveToLocalStorage() {
+        if (!consentCheckbox.checked) {
+          showToast('先に「匿名化を確認しました」にチェックを入れてください。', 'warning');
+          return;
+        }
+        try {
+          const data = collectFormData();
+          const jsonStr = JSON.stringify(data);
+          localStorage.setItem(DRAFT_KEY, jsonStr);
+          localStorage.setItem(SHARED_KEY, jsonStr);
+          var _p={schema_version:'1.0',patient_id:'pt_'+Date.now(),anonymized_confirmed:true,updated_at:new Date().toISOString(),basic:{alias:data.patientLabel||'A氏',gender:data.gender||'',age_group:data.ageGroup||'',primary_diagnosis:data.mainDiagnosis||'',past_history:data.pastHistory||''},vitals:{temperature:(data.vitals&&data.vitals.temp)||'',pulse:(data.vitals&&data.vitals.pulse)||'',respiration:(data.vitals&&data.vitals.resp)||'',blood_pressure:((data.vitals&&data.vitals.bpSys)||'')+'/'+((data.vitals&&data.vitals.bpDia)||''),spo2:(data.vitals&&data.vitals.spo2)||''},subjective:data.subjectiveInfo||'',objective:data.objectiveInfo||'',treatment_labs:data.treatmentLabs||'',psychosocial:data.socialBackground||''};
+          var _ps=[];try{_ps=JSON.parse(localStorage.getItem('kansapo_patients')||'[]')}catch(e){}
+          _ps.push(_p);localStorage.setItem('kansapo_patients',JSON.stringify(_ps));localStorage.setItem('kansapo_active_patient_id',_p.patient_id);
+          updateLastSavedLabel(data.updatedAt);
+          showToast('一時保存しました（看サポ連携キーにも保存済み）', 'success');
+        } catch (err) {
+          showToast('保存に失敗しました。ブラウザの保存容量等を確認してください。', 'warning');
+        }
+      }
+
+      /**
+       * localStorageから前回のデータを読み込み
+       */
+      function loadFromLocalStorage() {
+        try {
+          const raw = localStorage.getItem(DRAFT_KEY) || localStorage.getItem(SHARED_KEY);
+          if (!raw) {
+            showToast('保存されているデータが見つかりませんでした。', 'warning');
+            return;
+          }
+          const data = JSON.parse(raw);
+          applyFormData(data);
+          showToast('前回の保存データを読み込みました。', 'success');
+        } catch (err) {
+          showToast('データの読み込みに失敗しました。', 'warning');
+        }
+      }
+
+      /**
+       * 整形テキスト（Markdown形式）を生成
+       */
+      function buildFormattedText() {
+        const d = collectFormData();
+        const v = d.vitals;
+        const bpText = (v.bpSys || v.bpDia) ? `${v.bpSys || '-'} / ${v.bpDia || '-'} mmHg` : '未入力';
+
+        const lines = [
+          `# 患者情報（匿名化・学習用）`,
+          `- **患者ラベル**: ${d.patientLabel || '未入力'}`,
+          `- **年代 / 性別**: ${d.ageGroup || '未選択'} / ${d.gender || '未選択'}`,
+          `- **区分**: ${d.carePhase || '未選択'}`,
+          `- **主疾患・状態**: ${d.mainDiagnosis || '未入力'}`,
+          `- **既往歴・アレルギー**: ${d.pastHistory || '未入力'}`,
+          ``,
+          `## バイタルサイン`,
+          `- 体温: ${v.temp ? v.temp + ' ℃' : '未入力'}`,
+          `- 脈拍: ${v.pulse ? v.pulse + ' 回/分' : '未入力'}`,
+          `- 呼吸数: ${v.resp ? v.resp + ' 回/分' : '未入力'}`,
+          `- 血圧: ${bpText}`,
+          `- SpO2: ${v.spo2 ? v.spo2 + ' %' : '未入力'}`,
+          ``,
+          `## S情報（主観的情報）`,
+          `${d.subjectiveInfo || '（未入力）'}`,
+          ``,
+          `## O情報（客観的情報）`,
+          `${d.objectiveInfo || '（未入力）'}`,
+          ``,
+          `## 治療・内服・主な検査データの要点`,
+          `${d.treatmentLabs || '（未入力）'}`,
+          ``,
+          `## 生活・心理社会的背景`,
+          `${d.socialBackground || '（未入力）'}`
+        ];
+
+        return lines.join('\n');
+      }
+
+      /**
+       * 整形テキストをクリップボードへコピー（iFrame互換フォールバック付き）
+       */
+      function copyFormattedText() {
+        if (!consentCheckbox.checked) {
+          showToast('先に「匿名化を確認しました」にチェックを入れてください。', 'warning');
+          return;
+        }
+        const text = buildFormattedText();
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('整形テキストをクリップボードにコピーしました。', 'success');
+          }).catch(() => {
+            fallbackCopyText(text);
+          });
+        } else {
+          fallbackCopyText(text);
+        }
+      }
+
+      function fallbackCopyText(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('整形テキストをクリップボードにコピーしました。', 'success');
+        } catch (err) {
+          showToast('コピーに失敗しました。', 'warning');
+        }
+      }
+
+      /**
+       * サンプルデータ（A氏・70代後半・誤嚥性肺炎）を自動入力
+       */
+      function fillSampleData() {
+        const sample = {
+          patientLabel: 'A氏',
+          ageGroup: '70代後半',
+          gender: '男性',
+          carePhase: '急性期',
+          mainDiagnosis: '誤嚥性肺炎',
+          pastHistory: '高血圧症、脳梗塞後遺症（軽度の右片麻痺）、アレルギーなし',
+          vitals: {
+            temp: '37.8',
+            pulse: '92',
+            resp: '22',
+            bpSys: '138',
+            bpDia: '82',
+            spo2: '94'
+          },
+          subjectiveInfo: '「昨夜から咳が止まらなくて少し息苦しい」「お茶を飲むときにむせることが増えた気がする」（本人）\n「退院してからも家で安全に食べられるか心配」（長女）',
+          objectiveInfo: '意識清明（JCS 0）。両側下肺野で湿性ラ音を聴取。咽頭部に少量の白色粘稠痰あり。飲水後に湿性嗄声がみられる。呼吸時に軽度の肩呼吸あり。皮膚はやや乾燥、下腿浮腫なし。',
+          treatmentLabs: '抗菌薬点滴（第3病日）、酸素療法（経鼻カニューレ1L/分、安静時SpO2 94〜95%維持）。\n血液検査：WBC 12,400 /μL、CRP 7.2 mg/dL、Alb 3.1 g/dL。\n画像：胸部X線で右下肺野に浸潤影あり。嚥下評価（ST介入）予定。',
+          socialBackground: '入院前は室内杖歩行で自立、入浴は一部介助（要介護2）。\nキーパーソン：長女（別居、週末に来院・連絡可能）。\n性格・趣味：穏やかで協調的。将棋と家庭菜園が趣味。「早く良くなって庭の野菜を見たい」と話している。'
+        };
+        applyFormData(sample);
+        showToast('サンプルデータ（A氏・70代後半・誤嚥性肺炎）を入力しました。', 'success');
+      }
+
+      /**
+       * フォームをクリア
+       */
+      function clearForm() {
+        form.reset();
+        checkPii();
+        clearModal.classList.remove('open');
+        showToast('入力内容をクリアしました。');
+      }
+
+      // イベント登録
+      consentCheckbox.addEventListener('change', updateConsentState);
+      btnSave.addEventListener('click', saveToLocalStorage);
+      btnLoad.addEventListener('click', loadFromLocalStorage);
+      btnCopy.addEventListener('click', copyFormattedText);
+      btnSample.addEventListener('click', fillSampleData);
+
+      btnClear.addEventListener('click', () => {
+        clearModal.classList.add('open');
+      });
+      btnCancelClear.addEventListener('click', () => {
+        clearModal.classList.remove('open');
+      });
+      btnConfirmClear.addEventListener('click', clearForm);
+      clearModal.addEventListener('click', (e) => {
+        if (e.target === clearModal) clearModal.classList.remove('open');
+      });
+
+      // リアルタイム個人情報チェック
+      form.addEventListener('input', checkPii);
+
+      // 初期化：保存済み時刻があれば表示だけ更新
+      try {
+        const existing = localStorage.getItem(DRAFT_KEY) || localStorage.getItem(SHARED_KEY);
+        if (existing) {
+          const parsed = JSON.parse(existing);
+          if (parsed && parsed.updatedAt) {
+            updateLastSavedLabel(parsed.updatedAt);
+          }
+        }
+      } catch (e) {
+        // 無視
+      }
+
+      updateConsentState();
+    })();
+  </script>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px"><a href="../" style="background:#0F766E;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none">ホームへ</a><a href="../14koumoku/" style="background:#0F766E;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none">14項目へ</a><a href="../kanrenzu/" style="background:#0F766E;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none">関連図へ</a><a href="../matome/" style="background:#0F766E;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none">まとめへ</a><a href="../Nurse-techo/" style="background:#0F766E;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none">ナース手帖へ</a></div><div id="patientManage" style="max-width:720px;margin:20px auto;padding:16px;background:#fff;border-radius:16px"></div>
+<script>
+(function(){function list(){try{return JSON.parse(localStorage.getItem('kansapo_patients')||'[]')}catch(e){return[]}}
+function render(){var el=document.getElementById('patientManage');var ps=list();el.innerHTML='<h3>登録した患者さん</h3>'+(ps.length?ps.map(function(p,i){return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee"><span>'+(p.display_name||p.initials||'患者さん')+'</span><span><button data-edit="'+i+'">修正</button> <button data-del="'+i+'">削除</button></span></div>'}).join(''):'<p>まだ登録がありません。</p>');
+el.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(!confirm('削除しますか'))return;var ps=list();ps.splice(+b.dataset.del,1);localStorage.setItem('kansapo_patients',JSON.stringify(ps));render();}});
+el.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){var ps=list();var p=ps[+b.dataset.edit];var name=prompt('表示名を修正',p.display_name||'');if(name===null)return;p.display_name=name;localStorage.setItem('kansapo_patients',JSON.stringify(ps));render();}});}
+render();})();
+</script></body>
+</html>
