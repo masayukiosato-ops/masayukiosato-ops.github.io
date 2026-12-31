@@ -1,8 +1,990 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>成長ポット（テスト）</title><script src="../growth-core.js"></script><style>body{font-family:sans-serif;background:#F5FAF9;color:#1F2937;margin:0;padding:20px}main{max-width:680px;margin:auto}.card{background:#fff;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 4px 16px rgba(0,0,0,.06)}button{min-height:48px;border:none;border-radius:999px;background:#0F766E;color:#fff;padding:12px 18px;font-weight:700;margin:4px}.plant{font-size:80px;text-align:center}</style></head><body><main><h1>🌱 成長ポット（テスト）</h1><section class="card"><div class="plant" id="plant">🌱</div><p id="status"></p><p id="balance"></p></section><section class="card"><h2>できた！を記録</h2><button onclick="addWin('obs','観察できた')">観察</button><button onclick="addWin('rec','記録を書いた')">記録</button><button onclick="addWin('rep','報告できた')">報告</button><button onclick="addWin('tec','技術を練習した')">技術</button><button onclick="addWin('car','休憩した')">セルフケア</button></section><section class="card"><h2>ご褒美</h2><button onclick="unlockTheme()">ミント陶器テーマ（30pt）</button><p id="msg"></p></section><section class="card"><h2>最近の履歴</h2><ul id="history"></ul></section></main><script>
-const COST={'theme:mint':30};
-function level(xp){return xp>=250?5:xp>=160?4:xp>=90?3:xp>=40?2:1}
-function render(){const xp=KangoGrowth.totalXP();const lv=level(xp);document.getElementById('plant').textContent=['🌱','🌿','🪴','🌷','🌸'][lv-1];document.getElementById('status').textContent='Lv.'+lv+' 累計XP '+xp;document.getElementById('balance').textContent='使えるポイント '+KangoGrowth.balance(COST)+'pt';document.getElementById('history').innerHTML=KangoGrowth.readAllWins().slice(0,10).map(w=>'<li>'+w.date+' '+w.label+' +'+w.xp+'XP</li>').join('')}
-function addWin(c,l){KangoGrowth.add(c,l,15);render()}
-function unlockTheme(){const r=KangoGrowth.unlock('theme:mint',30,COST);document.getElementById('msg').textContent=r.ok?'解放しました':'ポイントが足りません';render()}
-render();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ナース成長ポット｜看護サポート</title>
+  <script src="../growth-core.js"></script>
+  <style>
+    :root {
+      --bg: #F5FBF8;
+      --surface: #FFFFFF;
+      --surface-soft: #EDF7F2;
+      --text: #1F2D27;
+      --muted: #5A7066;
+      --accent: #2E8B6E;
+      --accent-dark: #216C54;
+      --accent-soft: #E0F2EA;
+      --gold: #D9952B;
+      --border: #D9EAE2;
+      --danger: #C94A4A;
+      --shadow: 0 8px 24px rgba(31, 45, 39, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121B17;
+        --surface: #1A2620;
+        --surface-soft: #22322B;
+        --text: #EEF6F2;
+        --muted: #9CB4A9;
+        --accent: #57C19C;
+        --accent-dark: #3EA682;
+        --accent-soft: #1E3A30;
+        --gold: #F0B452;
+        --border: #2B3F36;
+        --danger: #E67676;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0;
+      font-weight: 800;
+    }
+    .sample-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FFF6E0;
+      color: #6B4A08;
+      border: 1px solid #F0D28B;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .sample-banner.show { display: flex; }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface-soft);
+      padding: 6px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      min-height: 46px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 16px;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hero {
+      text-align: center;
+      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 75%);
+    }
+    .pot-wrap {
+      width: 172px;
+      height: 172px;
+      margin: 0 auto 6px;
+    }
+    .level-pill {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .stage-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+    .xp-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+    .progress-track {
+      height: 10px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #74D2AE);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat {
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 10px 6px;
+    }
+    .stat strong {
+      display: block;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .stat span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .mood-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .mood-btn {
+      min-height: 52px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .mood-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      min-height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .win-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .win-btn {
+      min-height: 52px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .win-btn small {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .win-btn:active { transform: scale(0.98); }
+    .custom-form {
+      display: flex;
+      gap: 8px;
+    }
+    .custom-form input {
+      flex: 1;
+      min-height: 46px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .btn-primary {
+      min-height: 46px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-secondary {
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-danger {
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--danger);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .meter-row { margin-bottom: 10px; }
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .meter-track {
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-fill { height: 100%; border-radius: 999px; }
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .badge-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 11px;
+      background: var(--surface-soft);
+      opacity: 0.52;
+    }
+    .badge-item.earned {
+      opacity: 1;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .badge-item .icon {
+      font-size: 24px;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .del-btn {
+      min-height: 36px;
+      min-width: 44px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .reward-balance {
+      text-align: center;
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+    }
+    .balance-num {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--accent);
+      margin: 2px 0;
+    }
+    .reward-list {
+      display: grid;
+      gap: 10px;
+    }
+    .reward-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: var(--surface-soft);
+    }
+    .reward-card.unlocked {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .reward-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .reward-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .reward-cost {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      background: var(--surface);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .reward-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .coupon-box {
+      user-select: all;
+      -webkit-user-select: all;
+      background: var(--surface);
+      border: 1.5px dashed var(--accent);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      margin-top: 8px;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      background: #1F2D27;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .hidden { display: none; }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 8px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
+      <a class="back-link" href="../">← 看護サポートへ</a>
+      <h1>🌱 ナース成長ポット</h1>
+      <button class="btn-secondary" id="sampleBtn" type="button">見本</button>
+    </div>
+
+    <div class="sample-banner" id="sampleBanner">
+      <span>見本データ表示中（保存されません）</span>
+      <button class="btn-secondary" id="exitSampleBtn" type="button">戻す</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tabGrow" role="tab" aria-selected="true" type="button">記録・成長</button>
+      <button class="tab-btn" id="tabReward" role="tab" aria-selected="false" type="button">ご褒美・解放</button>
+    </div>
+
+    <section id="panelGrow">
+      <div class="card hero">
+        <div class="pot-wrap" id="potSvgWrap"></div>
+        <span class="level-pill" id="levelPill">Lv.1 たね</span>
+        <p class="stage-title" id="stageTitle">はじまりの種</p>
+        <p class="xp-sub" id="xpSub">累計 0 XP · 次の段階まで 40 XP</p>
+        <div class="progress-track"><div class="progress-bar" id="xpBar" style="width:0%"></div></div>
+        <div class="stats">
+          <div class="stat"><strong id="statCount">0</strong><span>できた合計</span></div>
+          <div class="stat"><strong id="statDays">0</strong><span>記録日数</span></div>
+          <div class="stat"><strong id="statBalance">0pt</strong><span>使えるpt</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>今日のエネルギー</h2>
+        <div class="mood-row" id="moodRow">
+          <button class="mood-btn" data-mood="great" type="button"><span>✨</span><span>余裕あり</span></button>
+          <button class="mood-btn" data-mood="ok" type="button"><span>🙂</span><span>まずまず</span></button>
+          <button class="mood-btn" data-mood="tired" type="button"><span>😮‍💨</span><span>ちょっと疲れ</span></button>
+          <button class="mood-btn" data-mood="low" type="button"><span>🫶</span><span>限界ぎみ</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ワンタップ「できた！」</h2>
+        <div class="filter-row" id="filterRow"></div>
+        <div class="win-grid" id="winGrid"></div>
+        <form class="custom-form" id="customForm">
+          <input id="customInput" type="text" maxlength="40" placeholder="自分の「できた！」をひとこと">
+          <button class="btn-primary" type="submit">＋10 XP</button>
+        </form>
+        <p class="note">※ 患者さんを特定できる情報は入力しないでください。</p>
+      </div>
+
+      <div class="card">
+        <h2>5つの伸びしろ</h2>
+        <div id="meters"></div>
+      </div>
+
+      <div class="card">
+        <h2>称号バッジ</h2>
+        <div class="badge-grid" id="badges"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>最近の履歴</span>
+          <button class="btn-danger" id="resetBtn" type="button">リセット</button>
+        </h2>
+        <ul class="history-list" id="historyList"></ul>
+        <p class="note" id="emptyHistory">まだ記録がありません。上のボタンを1つ押して種を育てましょう。</p>
+      </div>
+    </section>
+
+    <section id="panelReward" class="hidden">
+      <div class="card reward-balance">
+        <p class="note" style="margin:0;">交換に使っても累計XP・植物レベルは減りません</p>
+        <div class="balance-num" id="rewardBalance">0 pt</div>
+        <p class="xp-sub" id="rewardMeta" style="margin:0;">累計 0 XP · 解放済み 0 件</p>
+      </div>
+
+      <div class="card">
+        <h2>🪴 鉢の着せ替えテーマ</h2>
+        <div class="reward-list" id="themeList"></div>
+      </div>
+
+      <div class="card">
+        <h2>🎁 限定・有料級コンテンツ</h2>
+        <div class="reward-list" id="contentList"></div>
+        <p class="note">※ 実運用では、有料コンテンツ本体は note・BOOTH などの外部決済側に置き、ここには割引クーポンや優待案内を表示する構成が安全です。</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var WIN_PREFIX = "kango_growth_win:";
+      var THEME_KEY = "kango_growth_theme";
+      var MOOD_PREFIX = "kango_growth_mood:";
+
+      var CATS = [
+        { id: "obs", name: "観察", color: "#3B82F6" },
+        { id: "rec", name: "記録", color: "#10B981" },
+        { id: "rep", name: "報告", color: "#F59E0B" },
+        { id: "tec", name: "技術", color: "#8B5CF6" },
+        { id: "car", name: "セルフケア", color: "#EC4899" }
+      ];
+
+      var QUICK_WINS = [
+        { cat: "obs", label: "バイタルの変化に気づけた", xp: 15 },
+        { cat: "obs", label: "患者さんの表情をよく見れた", xp: 10 },
+        { cat: "rec", label: "14項目・SOAPを整理した", xp: 15 },
+        { cat: "rec", label: "関連図・まとめを進めた", xp: 15 },
+        { cat: "rep", label: "SBARで報告・相談できた", xp: 15 },
+        { cat: "rep", label: "笑顔であいさつできた", xp: 10 },
+        { cat: "tec", label: "計算・検査値クイズに挑戦", xp: 12 },
+        { cat: "tec", label: "心電図・BLSを練習した", xp: 15 },
+        { cat: "car", label: "ちゃんと休憩・水分補給", xp: 10 },
+        { cat: "car", label: "4コマや息抜きで回復", xp: 5 }
+      ];
+
+      var STAGES = [
+        { lv: 1, min: 0, max: 39, name: "たね", title: "はじまりの種" },
+        { lv: 2, min: 40, max: 89, name: "めばえ", title: "ふたばが顔を出したよ" },
+        { lv: 3, min: 90, max: 159, name: "わかば", title: "ぐんぐん伸びる若葉" },
+        { lv: 4, min: 160, max: 249, name: "つぼみ", title: "もうすぐ咲くつぼみ" },
+        { lv: 5, min: 250, max: 99999, name: "まんかい", title: "満開のあなたの花" }
+      ];
+
+      var THEMES = [
+        { id: "terracotta", rewardId: "theme:terracotta", name: "素焼きポット", cost: 0, body: "#D4886A", rim: "#B86B4E", desc: "あたたかみのある定番カラー" },
+        { id: "mint", rewardId: "theme:mint", name: "ミント陶器", cost: 30, body: "#6FC3B0", rim: "#4DA08E", desc: "実習の緊張をほどく爽やかさ" },
+        { id: "sakura", rewardId: "theme:sakura", name: "サクラ磁器", cost: 60, body: "#F0A8B8", rim: "#D48096", desc: "春らしくやさしいピンク" },
+        { id: "gold", rewardId: "theme:gold", name: "ゴールド鉢", cost: 120, body: "#E5B95C", rim: "#C29232", desc: "コツコツ続けたご褒美の輝き" }
+      ];
+
+      var CONTENTS = [
+        {
+          id: "reward:sbar_phrases",
+          name: "SBAR言い換え3フレーズ",
+          cost: 40,
+          desc: "緊張しても落ち着いて伝えられる短文メモ",
+          unlockedText: "①「今すぐご相談したいのは〜です」 ②「バイタルは〜で、さきほどより〜しています」 ③「〜してよいかご判断いただけますか」"
+        },
+        {
+          id: "reward:manga_extra",
+          name: "4コマ番外編・先行公開枠",
+          cost: 80,
+          desc: "実習おつかれさま限定エピソード（外部URL差し替え可）",
+          unlockedText: "解放済み！本番ではここに限定ページのリンクや合言葉を載せられます。"
+        },
+        {
+          id: "reward:paid_coupon",
+          name: "有料教材 20%OFF クーポン（例）",
+          cost: 150,
+          desc: "note・BOOTH等の割引コード表示サンプル",
+          coupon: "KANGO-GROW-20"
+        }
+      ];
+
+      var COST_MAP = {};
+      THEMES.forEach(function (t) { COST_MAP[t.rewardId] = t.cost; });
+      CONTENTS.forEach(function (c) { COST_MAP[c.id] = c.cost; });
+
+      var BADGES = [
+        { id: "first", icon: "🌱", name: "はじめの一歩", test: function (w) { return w.length >= 1; } },
+        { id: "obs", icon: "👀", name: "観察の芽", test: function (w) { return w.filter(function (x) { return x.cat === "obs"; }).length >= 2; } },
+        { id: "rep", icon: "📣", name: "報告チャレンジ", test: function (w) { return w.filter(function (x) { return x.cat === "rep"; }).length >= 2; } },
+        { id: "car", icon: "🍵", name: "自分ケア名人", test: function (w) { return w.filter(function (x) { return x.cat === "car"; }).length >= 2; } },
+        { id: "all5", icon: "🍀", name: "5つの葉っぱ", test: function (w) { return new Set(w.map(function (x) { return x.cat; })).size >= 5; } },
+        { id: "master", icon: "🏆", name: "成長の達人", test: function (w, xp) { return xp >= 250; } }
+      ];
+
+      var SAMPLE_WINS = [
+        { cat: "obs", label: "バイタルの変化に気づけた", xp: 15, date: "2026-12-29", ts: 1 },
+        { cat: "rec", label: "14項目・SOAPを整理した", xp: 15, date: "2026-12-29", ts: 2 },
+        { cat: "rep", label: "SBARで報告・相談できた", xp: 15, date: "2026-12-30", ts: 3 },
+        { cat: "tec", label: "計算・検査値クイズに挑戦", xp: 12, date: "2026-12-30", ts: 4 },
+        { cat: "car", label: "ちゃんと休憩・水分補給", xp: 10, date: "2026-12-31", ts: 5 },
+        { cat: "obs", label: "患者さんの表情をよく見れた", xp: 10, date: "2026-12-31", ts: 6 },
+        { cat: "tec", label: "心電図・BLSを練習した", xp: 15, date: "2026-12-31", ts: 7 }
+      ];
+
+      var sampleMode = false;
+      var activeFilter = "all";
+      var pendingUnlock = null;
+      var pendingReset = false;
+      var toastTimer = null;
+
+      function todayIso() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2200);
+      }
+
+      function readWinRecords() {
+        if (sampleMode) return SAMPLE_WINS.map(function (x, i) { return { key: "sample:" + i, data: x }; });
+        var list = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (!k || k.indexOf(WIN_PREFIX) !== 0) continue;
+          try {
+            var d = JSON.parse(localStorage.getItem(k));
+            if (d && d.label) list.push({ key: k, data: d });
+          } catch (e) {}
+        }
+        list.sort(function (a, b) { return (b.data.ts || 0) - (a.data.ts || 0); });
+        return list;
+      }
+
+      function getStage(xp) {
+        for (var i = STAGES.length - 1; i >= 0; i--) {
+          if (xp >= STAGES[i].min) return STAGES[i];
+        }
+        return STAGES[0];
+      }
+
+      function isRewardUnlocked(rewardId) {
+        if (rewardId === "theme:terracotta") return true;
+        if (sampleMode) return rewardId === "theme:mint";
+        return KangoGrowth.isUnlocked(rewardId);
+      }
+
+      function getActiveTheme() {
+        var id = sampleMode ? "mint" : (localStorage.getItem(THEME_KEY) || "terracotta");
+        return THEMES.find(function (t) { return t.id === id; }) || THEMES[0];
+      }
+
+      function renderPotSvg(lv, theme) {
+        var plant = "";
+        if (lv === 1) {
+          plant = '<circle cx="80" cy="100" r="10" fill="#A67449"/><path d="M80 91 C82 82 90 80 92 74" stroke="#4BA87A" stroke-width="4" fill="none" stroke-linecap="round"/>';
+        } else if (lv === 2) {
+          plant = '<path d="M80 102 V76" stroke="#3E8E63" stroke-width="5" stroke-linecap="round"/><ellipse cx="67" cy="74" rx="13" ry="8" transform="rotate(-24 67 74)" fill="#58C089"/><ellipse cx="93" cy="74" rx="13" ry="8" transform="rotate(24 93 74)" fill="#4CAF7A"/>';
+        } else if (lv === 3) {
+          plant = '<path d="M80 102 V56" stroke="#3E8E63" stroke-width="5" stroke-linecap="round"/><ellipse cx="65" cy="80" rx="15" ry="9" transform="rotate(-26 65 80)" fill="#4CAF7A"/><ellipse cx="95" cy="78" rx="15" ry="9" transform="rotate(26 95 78)" fill="#58C089"/><ellipse cx="68" cy="59" rx="13" ry="8" transform="rotate(-18 68 59)" fill="#6FD19D"/><ellipse cx="92" cy="58" rx="13" ry="8" transform="rotate(18 92 58)" fill="#58C089"/>';
+        } else if (lv === 4) {
+          plant = '<path d="M80 102 V48" stroke="#3E8E63" stroke-width="5" stroke-linecap="round"/><ellipse cx="62" cy="80" rx="16" ry="9" transform="rotate(-24 62 80)" fill="#4CAF7A"/><ellipse cx="98" cy="78" rx="16" ry="9" transform="rotate(24 98 78)" fill="#58C089"/><ellipse cx="64" cy="60" rx="14" ry="8" transform="rotate(-16 64 60)" fill="#6FD19D"/><ellipse cx="96" cy="59" rx="14" ry="8" transform="rotate(16 96 59)" fill="#58C089"/><path d="M80 30 C70 40 70 52 80 54 C90 52 90 40 80 30Z" fill="#F48FB1"/>';
+        } else {
+          plant = '<path d="M80 102 V48" stroke="#3E8E63" stroke-width="5" stroke-linecap="round"/><ellipse cx="60" cy="82" rx="16" ry="9" transform="rotate(-24 60 82)" fill="#4CAF7A"/><ellipse cx="100" cy="80" rx="16" ry="9" transform="rotate(24 100 80)" fill="#58C089"/><circle cx="80" cy="30" r="10" fill="#F9A8D4"/><circle cx="67" cy="40" r="10" fill="#F472B6"/><circle cx="93" cy="40" r="10" fill="#F472B6"/><circle cx="72" cy="54" r="10" fill="#F9A8D4"/><circle cx="88" cy="54" r="10" fill="#F9A8D4"/><circle cx="80" cy="43" r="9" fill="#FDE047"/>';
+        }
+        return '<svg viewBox="0 0 160 160" width="172" height="172" aria-label="成長する鉢植え">'
+          + '<circle cx="80" cy="80" r="68" fill="#FFFFFF" opacity="0.55"/>'
+          + plant
+          + '<ellipse cx="80" cy="103" rx="34" ry="8" fill="#6F4E37"/>'
+          + '<path d="M44 104 H116 L106 144 Q104 150 97 150 H63 Q56 150 54 144 Z" fill="' + theme.body + '"/>'
+          + '<rect x="38" y="96" width="84" height="12" rx="6" fill="' + theme.rim + '"/>'
+          + '<circle cx="69" cy="126" r="3" fill="#3B2A22"/><circle cx="91" cy="126" r="3" fill="#3B2A22"/>'
+          + '<path d="M74 134 Q80 139 86 134" stroke="#3B2A22" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+          + '</svg>';
+      }
+
+      function computeBalance(wins) {
+        var xp = wins.reduce(function (s, w) { return s + (Number(w.xp) || 10); }, 0);
+        if (sampleMode) return { xp: xp, bal: Math.max(0, xp - 30) };
+        return { xp: KangoGrowth.totalXP(), bal: KangoGrowth.balance(COST_MAP) };
+      }
+
+      function render() {
+        var records = readWinRecords();
+        var wins = records.map(function (r) { return r.data; });
+        var nums = computeBalance(wins);
+        var stage = getStage(nums.xp);
+        var theme = getActiveTheme();
+
+        document.getElementById("sampleBanner").classList.toggle("show", sampleMode);
+        document.getElementById("potSvgWrap").innerHTML = renderPotSvg(stage.lv, theme);
+        document.getElementById("levelPill").textContent = "Lv." + stage.lv + " " + stage.name;
+        document.getElementById("stageTitle").textContent = stage.title;
+
+        var pct = 100;
+        var nextText = "満開到達！これからも自分のペースで育てよう";
+        if (stage.lv < 5) {
+          var nextStage = STAGES[stage.lv];
+          var span = nextStage.min - stage.min;
+          pct = Math.max(0, Math.min(100, Math.round(((nums.xp - stage.min) / span) * 100)));
+          nextText = "累計 " + nums.xp + " XP · 次の段階まで " + Math.max(0, nextStage.min - nums.xp) + " XP";
+        } else {
+          nextText = "累計 " + nums.xp + " XP · " + nextText;
+        }
+        document.getElementById("xpSub").textContent = nextText;
+        document.getElementById("xpBar").style.width = pct + "%";
+
+        var days = new Set(wins.map(function (w) { return w.date; })).size;
+        document.getElementById("statCount").textContent = String(wins.length);
+        document.getElementById("statDays").textContent = String(days);
+        document.getElementById("statBalance").textContent = nums.bal + "pt";
+
+        var moodVal = sampleMode ? "ok" : localStorage.getItem(MOOD_PREFIX + todayIso());
+        document.querySelectorAll(".mood-btn").forEach(function (btn) {
+          btn.classList.toggle("selected", btn.dataset.mood === moodVal);
+        });
+
+        var metersEl = document.getElementById("meters");
+        metersEl.innerHTML = CATS.map(function (c) {
+          var catXp = wins.filter(function (w) { return w.cat === c.id; }).reduce(function (s, w) { return s + (Number(w.xp) || 10); }, 0);
+          var fill = Math.min(100, Math.round((catXp / 80) * 100));
+          return '<div class="meter-row"><div class="meter-head"><span>' + c.name + '</span><span>' + catXp + ' XP</span></div>'
+            + '<div class="meter-track"><div class="meter-fill" style="width:' + fill + '%;background:' + c.color + '"></div></div></div>';
+        }).join("");
+
+        document.getElementById("badges").innerHTML = BADGES.map(function (b) {
+          var ok = b.test(wins, nums.xp);
+          return '<div class="badge-item ' + (ok ? "earned" : "") + '"><span class="icon">' + b.icon + '</span><strong>' + b.name + '</strong></div>';
+        }).join("");
+
+        var histEl = document.getElementById("historyList");
+        document.getElementById("emptyHistory").style.display = records.length ? "none" : "block";
+        histEl.innerHTML = records.slice(0, 15).map(function (r) {
+          var catObj = CATS.find(function (c) { return c.id === r.data.cat; });
+          var delHtml = sampleMode ? "" : '<button class="del-btn" data-del="' + r.key + '" type="button">取消</button>';
+          return '<li class="history-item"><div><div>' + escapeHtml(r.data.label) + '</div>'
+            + '<div class="history-meta">' + escapeHtml(r.data.date || "") + ' · ' + (catObj ? catObj.name : "メモ") + ' · +' + (r.data.xp || 10) + 'XP</div></div>'
+            + delHtml + '</li>';
+        }).join("");
+
+        var unlockedCount = Object.keys(COST_MAP).filter(function (id) { return id !== "theme:terracotta" && isRewardUnlocked(id); }).length;
+        document.getElementById("rewardBalance").textContent = nums.bal + " pt";
+        document.getElementById("rewardMeta").textContent = "累計 " + nums.xp + " XP · 解放済み " + unlockedCount + " 件";
+
+        document.getElementById("themeList").innerHTML = THEMES.map(function (t) {
+          var unlocked = isRewardUnlocked(t.rewardId);
+          var using = theme.id === t.id;
+          var btn = "";
+          if (using) btn = '<button class="btn-secondary" disabled type="button">使用中</button>';
+          else if (unlocked) btn = '<button class="btn-primary" data-apply-theme="' + t.id + '" type="button">この鉢にする</button>';
+          else if (pendingUnlock === t.rewardId) btn = '<button class="btn-primary" data-confirm-unlock="' + t.rewardId + '" type="button">もう一度タップで交換（' + t.cost + 'pt）</button>';
+          else btn = '<button class="btn-secondary" data-try-unlock="' + t.rewardId + '" type="button">' + t.cost + 'pt で解放</button>';
+          return '<div class="reward-card ' + (unlocked ? "unlocked" : "") + '">'
+            + '<div class="reward-top"><span class="reward-title">' + t.name + '</span><span class="reward-cost">' + (t.cost === 0 ? "無料" : t.cost + "pt") + '</span></div>'
+            + '<p class="reward-desc">' + t.desc + '</p>' + btn + '</div>';
+        }).join("");
+
+        document.getElementById("contentList").innerHTML = CONTENTS.map(function (c) {
+          var unlocked = isRewardUnlocked(c.id);
+          var body = "";
+          if (unlocked) {
+            body = c.coupon
+              ? '<div class="coupon-box">' + c.coupon + '</div><p class="note">コードを長押しでコピーできます</p>'
+              : '<p style="margin:0;font-size:13px;font-weight:600;">' + escapeHtml(c.unlockedText) + '</p>';
+          } else if (pendingUnlock === c.id) {
+            body = '<button class="btn-primary" data-confirm-unlock="' + c.id + '" type="button">もう一度タップで解放（' + c.cost + 'pt）</button>';
+          } else {
+            body = '<button class="btn-secondary" data-try-unlock="' + c.id + '" type="button">' + c.cost + 'pt で解放</button>';
+          }
+          return '<div class="reward-card ' + (unlocked ? "unlocked" : "") + '">'
+            + '<div class="reward-top"><span class="reward-title">' + c.name + '</span><span class="reward-cost">' + c.cost + 'pt</span></div>'
+            + '<p class="reward-desc">' + c.desc + '</p>' + body + '</div>';
+        }).join("");
+
+        document.getElementById("resetBtn").textContent = pendingReset ? "本当に消す" : "リセット";
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, function (m) {
+          return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m];
+        });
+      }
+
+      function renderFiltersAndWins() {
+        var filters = [{ id: "all", name: "すべて" }].concat(CATS);
+        document.getElementById("filterRow").innerHTML = filters.map(function (f) {
+          return '<button class="chip ' + (activeFilter === f.id ? "active" : "") + '" data-filter="' + f.id + '" type="button">' + f.name + '</button>';
+        }).join("");
+
+        var shown = activeFilter === "all" ? QUICK_WINS : QUICK_WINS.filter(function (w) { return w.cat === activeFilter; });
+        document.getElementById("winGrid").innerHTML = shown.map(function (w) {
+          return '<button class="win-btn" data-cat="' + w.cat + '" data-label="' + escapeHtml(w.label) + '" data-xp="' + w.xp + '" type="button">'
+            + '<span>' + escapeHtml(w.label) + '</span><small>+' + w.xp + ' XP</small></button>';
+        }).join("");
+      }
+
+      document.getElementById("tabGrow").addEventListener("click", function () {
+        this.classList.add("active");
+        document.getElementById("tabReward").classList.remove("active");
+        document.getElementById("panelGrow").classList.remove("hidden");
+        document.getElementById("panelReward").classList.add("hidden");
+        pendingUnlock = null;
+      });
+
+      document.getElementById("tabReward").addEventListener("click", function () {
+        this.classList.add("active");
+        document.getElementById("tabGrow").classList.remove("active");
+        document.getElementById("panelReward").classList.remove("hidden");
+        document.getElementById("panelGrow").classList.add("hidden");
+        render();
+      });
+
+      document.getElementById("filterRow").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-filter]");
+        if (!btn) return;
+        activeFilter = btn.dataset.filter;
+        renderFiltersAndWins();
+      });
+
+      document.getElementById("winGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest(".win-btn");
+        if (!btn) return;
+        if (sampleMode) { showToast("見本モード中は記録されません"); return; }
+        KangoGrowth.add(btn.dataset.cat, btn.dataset.label, Number(btn.dataset.xp));
+        showToast("+" + btn.dataset.xp + " XP 育ちました！");
+        render();
+      });
+
+      document.getElementById("customForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var inp = document.getElementById("customInput");
+        var text = inp.value.trim();
+        if (!text) return;
+        if (sampleMode) { showToast("見本モード中は記録されません"); return; }
+        var cat = activeFilter === "all" ? "rec" : activeFilter;
+        KangoGrowth.add(cat, text, 10);
+        inp.value = "";
+        showToast("+10 XP「できた！」を記録しました");
+        render();
+      });
+
+      document.getElementById("moodRow").addEventListener("click", function (e) {
+        var btn = e.target.closest(".mood-btn");
+        if (!btn) return;
+        if (sampleMode) { showToast("見本モード中は保存されません"); return; }
+        localStorage.setItem(MOOD_PREFIX + todayIso(), btn.dataset.mood);
+        showToast("今日のエネルギーを記録しました");
+        render();
+      });
+
+      document.getElementById("historyList").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-del]");
+        if (!btn || sampleMode) return;
+        localStorage.removeItem(btn.dataset.del);
+        showToast("1件取り消しました");
+        render();
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        if (sampleMode) return;
+        if (!pendingReset) {
+          pendingReset = true;
+          showToast("もう一度押すと成長記録を消去します");
+          render();
+          setTimeout(function () { pendingReset = false; render(); }, 4000);
+          return;
+        }
+        var keys = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf("kango_growth_") === 0) keys.push(k);
+        }
+        keys.forEach(function (k) { localStorage.removeItem(k); });
+        pendingReset = false;
+        showToast("成長データをリセットしました");
+        render();
+      });
+
+      document.getElementById("panelReward").addEventListener("click", function (e) {
+        var tryBtn = e.target.closest("[data-try-unlock]");
+        if (tryBtn) {
+          if (sampleMode) { showToast("見本モード中は交換できません"); return; }
+          pendingUnlock = tryBtn.dataset.tryUnlock;
+          render();
+          return;
+        }
+        var confBtn = e.target.closest("[data-confirm-unlock]");
+        if (confBtn) {
+          var id = confBtn.dataset.confirmUnlock;
+          var cost = COST_MAP[id] || 0;
+          var res = KangoGrowth.unlock(id, cost, COST_MAP);
+          pendingUnlock = null;
+          if (res.ok) {
+            if (id.indexOf("theme:") === 0) localStorage.setItem(THEME_KEY, id.replace("theme:", ""));
+            showToast("解放しました！累計XPは減りません");
+          } else {
+            showToast("あと " + res.shortage + "pt 必要です");
+          }
+          render();
+          return;
+        }
+        var applyBtn = e.target.closest("[data-apply-theme]");
+        if (applyBtn) {
+          if (sampleMode) return;
+          localStorage.setItem(THEME_KEY, applyBtn.dataset.applyTheme);
+          showToast("鉢を着せ替えました！");
+          render();
+        }
+      });
+
+      document.getElementById("sampleBtn").addEventListener("click", function () {
+        sampleMode = !sampleMode;
+        pendingUnlock = null;
+        render();
+      });
+
+      document.getElementById("exitSampleBtn").addEventListener("click", function () {
+        sampleMode = false;
+        render();
+      });
+
+      renderFiltersAndWins();
+      render();
+    })();
+  </script>
+</body>
+</html>
