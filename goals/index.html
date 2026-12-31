@@ -412,7 +412,7 @@
   var coachResult = document.getElementById("coachResult");
 
   try {
-    var savedKey = sessionStorage.getItem(KEY_STORAGE);
+    var savedKey = localStorage.getItem("gemini_api_key") || sessionStorage.getItem(KEY_STORAGE);
     if (savedKey) apiKeyInput.value = savedKey;
   } catch (_) {}
 
@@ -452,7 +452,7 @@
 
     try {
       var res = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(key),
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key),
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
