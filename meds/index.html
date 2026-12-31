@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>くすり観察ナビ｜看護サポート（試作版）</title>
+<style>
+  :root {
+    --bg: #F6FAF8;
+    --surface: #FFFFFF;
+    --surface-soft: #EEF5F1;
+    --text: #1F2D27;
+    --sub: #5A7066;
+    --accent: #2E8B6E;
+    --accent-dark: #216C54;
+    --accent-soft: #E0F2EA;
+    --warn-bg: #FFF6E6;
+    --warn-bd: #F0C475;
+    --warn-tx: #7A4B00;
+    --danger-bg: #FDECEC;
+    --danger-bd: #F1B3B3;
+    --danger-tx: #922626;
+    --line: #D9EAE2;
+    --radius: 16px;
+    --shadow: 0 2px 10px rgba(31,45,39,0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131B18;
+      --surface: #1C2722;
+      --surface-soft: #23312B;
+      --text: #EAF3EE;
+      --sub: #9FB5AA;
+      --accent: #52B796;
+      --accent-dark: #7CD2B5;
+      --accent-soft: #1E3B31;
+      --warn-bg: #332712;
+      --warn-bd: #7A5A1E;
+      --warn-tx: #FFD280;
+      --danger-bg: #3A1C1C;
+      --danger-bd: #7F3A3A;
+      --danger-tx: #FFA8A8;
+      --line: #2E4038;
+      --shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px 14px 64px; }
+  header { margin-bottom: 12px; }
+  .eyebrow { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; }
+  h1 { margin: 2px 0 4px; font-size: 22px; }
+  .lead { margin: 0; font-size: 13px; color: var(--sub); }
+
+  .disclaimer {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-bd);
+    color: var(--warn-tx);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    margin: 12px 0 14px;
+    line-height: 1.5;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin: 10px 0 4px; }
+  input[type="search"], select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-soft);
+    color: var(--text);
+    font-size: 14px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  button {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  button:active { opacity: 0.8; }
+  .btn-primary { background: var(--accent); color: #fff; flex: 1; min-width: 160px; }
+  .btn-ghost { background: var(--surface-soft); color: var(--text); border: 1px solid var(--line); }
+  .btn-mini { padding: 4px 10px; font-size: 12px; font-weight: 600; background: var(--surface-soft); color: var(--sub); border: 1px solid var(--line); border-radius: 8px; }
+
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chip {
+    font-size: 12px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+  }
+
+  .alert-box {
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .alert-danger { background: var(--danger-bg); border: 1px solid var(--danger-bd); color: var(--danger-tx); }
+  .alert-warn { background: var(--warn-bg); border: 1px solid var(--warn-bd); color: var(--warn-tx); }
+  .alert-title { font-weight: 700; margin-bottom: 2px; }
+
+  .timeline { display: grid; gap: 8px; }
+  .slot {
+    background: var(--surface-soft);
+    border-radius: 12px;
+    padding: 9px 12px;
+    border-left: 4px solid var(--accent);
+  }
+  .slot-time { font-size: 12px; font-weight: 700; color: var(--accent-dark); margin-bottom: 3px; }
+  .slot-body { font-size: 13px; }
+
+  .med-item {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: var(--bg);
+  }
+  .med-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .med-name { font-weight: 700; font-size: 15px; }
+  .med-meta { font-size: 12px; color: var(--sub); margin: 2px 0 8px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+  }
+  .badge-risk { background: var(--danger-bg); color: var(--danger-tx); }
+  .med-sec { font-size: 13px; margin: 6px 0; }
+  .med-sec strong { color: var(--accent-dark); }
+  .med-sec.red strong { color: var(--danger-tx); }
+  .med-sec ul { margin: 3px 0 0; padding-left: 18px; }
+  .empty { text-align: center; color: var(--sub); font-size: 13px; padding: 18px 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">看護サポート（試作版 v1）</div>
+    <h1>💊 くすり観察ナビ</h1>
+    <p class="lead">薬の種類・タイミング・ルートから「まず見る観察ポイント」と「リスクの重なり」をサッと整理します。</p>
+  </header>
+
+  <div class="disclaimer">
+    <strong>⚠️ 学習・観察整理用です：</strong>実際の用量調整・禁忌・相互作用・投与判断は必ず最新の添付文書および医師・薬剤師にご確認ください。<strong>患者さんの氏名など個人情報は入力しないでください。</strong>
+  </div>
+
+  <section class="card">
+    <h2>1. 薬を追加する <span style="font-size:12px;font-weight:400;color:var(--sub)">収録：厳選18薬</span></h2>
+    <label for="search">薬名・分類でしぼりこみ</label>
+    <input type="search" id="search" placeholder="例：インスリン、フロセミド、降圧、眠前...">
+
+    <label for="drugSelect">薬剤を選ぶ（18薬）</label>
+    <select id="drugSelect"></select>
+
+    <label for="customDrugInput">選択欄にない薬を手入力（任意・AIアドバイス対象）</label>
+    <input type="text" id="customDrugInput" placeholder="例：アムビゾーム、ランタス、カロナールなど（ここに入力すると手入力として追加）" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);color:var(--text);font-size:14px;">
+    <div style="font-size:11px;color:var(--sub);margin-top:4px;">※ 手入力の薬はローカルの重複リスク自動判定には含まれません。AIアドバイスや添付文書で確認してください。</div>
+
+    <div class="grid2">
+      <div>
+        <label for="timingSelect">タイミング</label>
+        <select id="timingSelect">
+          <option value="朝">朝（食後など）</option>
+          <option value="昼">昼</option>
+          <option value="夕">夕</option>
+          <option value="食前">食前（直前〜30分前）</option>
+          <option value="眠前">眠前（就寝前）</option>
+          <option value="定期複数回">定期（1日複数回）</option>
+          <option value="頓用">頓用（症状時）</option>
+        </select>
+      </div>
+      <div>
+        <label for="routeSelect">投与ルート</label>
+        <select id="routeSelect">
+          <option value="内服">内服</option>
+          <option value="皮下注">皮下注</option>
+          <option value="静注・点滴">静注・点滴</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="doseSelect">用量区分（目安）</label>
+    <select id="doseSelect">
+      <option value="通常">通常量・継続中</option>
+      <option value="新規・増量">新規開始・増量直後（要注意）</option>
+      <option value="少量・配慮">少量（高齢・腎/肝機能配慮）</option>
+    </select>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="addBtn">＋ リストに追加して確認</button>
+      <button class="btn-ghost" id="sampleBtn">見本ケースを入れる</button>
+      <button class="btn-ghost" id="clearBtn">全クリア</button>
+    </div>
+
+    <div style="font-size:11px;color:var(--sub);margin-top:8px;">よく見る組み合わせの例：</div>
+    <div class="chip-row">
+      <button class="chip" data-preset="fall">転倒リスク例</button>
+      <button class="chip" data-preset="bleed">出血リスク例</button>
+      <button class="chip" data-preset="hypo">低血糖リスク例</button>
+    </div>
+  </section>
+
+  <section class="card" id="overlapCard">
+    <h2>2. リスクの重なり注意</h2>
+    <div id="overlapArea" class="empty">薬を2剤以上追加すると、重なりやすい副作用リスクを自動で表示します。</div>
+  </section>
+
+  <section class="card" id="timelineCard">
+    <h2>3. 時間帯別「ここを見る」目安</h2>
+    <div id="timelineArea" class="empty">薬を追加すると、タイミングに応じた観察の目安を時間帯ごとに並べます。</div>
+  </section>
+
+  <section class="card">
+    <h2>4. 追加中の薬・観察ポイント <span id="medCount" style="font-size:12px;color:var(--sub)">0件</span></h2>
+    <div id="medList" class="empty">まだ薬が追加されていません。「見本ケースを入れる」からも試せます。</div>
+  </section>
+
+  <section class="card" id="aiCard">
+    <h2>5. 🤖 AI観察アドバイス（任意・BYOK）</h2>
+    <p style="margin:0 0 8px;font-size:12px;color:var(--sub);">
+      ご自身の Gemini API キーを入力すると、追加中の薬リスト（＋自由メモ）から「観察の優先順位・時間帯のコツ・医師/薬剤師に確認したい観点」をAIが整理します。
+      キーはこのブラウザのタブ内（sessionStorage）のみに保持され、サイト側には一切送信・保存されません。
+    </p>
+    <div class="disclaimer" style="margin:6px 0 10px;">
+      <strong>🔒 送信前の確認：</strong>患者さんの<strong>氏名・ID・生年月日・施設名</strong>など個人情報は絶対に入力しないでください。AIの回答は学習・整理の補助です（最終判断は添付文書・医師・薬剤師）。
+    </div>
+    <label for="apiKeyInput">Gemini API キー（任意）</label>
+    <div style="display:flex;gap:8px;">
+      <input type="password" id="apiKeyInput" placeholder="AIza..." style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);color:var(--text);font-size:14px;">
+      <button class="btn-ghost" id="clearKeyBtn" type="button" style="white-space:nowrap;">キー消去</button>
+    </div>
+    <label for="aiContext">補足メモ（任意・個人情報NG）</label>
+    <input type="search" id="aiContext" placeholder="例：80代・食事量が普段の半分・立ち上がり時にふらつきあり">
+    <div class="btn-row">
+      <button class="btn-primary" id="askAiBtn" type="button">🤖 AIに観察ポイントを聞く</button>
+    </div>
+    <div id="aiStatus" style="font-size:12px;color:var(--sub);margin-top:8px;"></div>
+    <div id="aiResult" style="display:none;margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--line);font-size:13px;white-space:pre-wrap;line-height:1.65;"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DRUGS = [
+    {
+      id: "amlodipine", name: "アムロジピン", cls: "降圧薬（Ca拮抗薬）", defaultRoute: "内服", defaultTiming: "朝",
+      risks: ["fall"],
+      peakNote: "半減期が長く1日を通じて緩やかに効く。変更・開始後数日〜1週間も変動に注意。",
+      watch: ["血圧・脈拍（特に起き上がり時）", "ふらつき・めまい・立ちくらみ", "下腿浮腫（足首のむくみ）や歯肉腫脹"],
+      redFlags: ["収縮期血圧の著明な低下・意識障害", "強いめまいや転倒を伴う失神"],
+      slots: ["朝", "日中"]
+    },
+    {
+      id: "candesartan", name: "カンデサルタン", cls: "降圧薬（ARB）", defaultRoute: "内服", defaultTiming: "朝",
+      risks: ["fall", "hyperK", "renal"],
+      peakNote: "投与後数時間で降圧作用。脱水・発熱・下痢時は急に効きすぎて腎悪化しやすい。",
+      watch: ["血圧・ふらつき（立ち上がり時）", "尿量・浮腫・口渇などの脱水サイン", "採血（K・Cre・eGFR）の推移"],
+      redFlags: ["急な尿量減少・強いだるさ（腎機能低下・高K疑い）", "口唇や舌の腫れ（血管浮腫・まれ）"],
+      slots: ["朝", "日中"]
+    },
+    {
+      id: "furosemide", name: "フロセミド", cls: "利尿薬（ループ）", defaultRoute: "内服", defaultTiming: "朝",
+      risks: ["fall", "renal", "hypoK"],
+      peakNote: "内服は約1〜2時間、静注は数十分で利尿が強く出る。夕方以降は夜間頻尿・転倒に注意。",
+      watch: ["尿量・体重・IN/OUTバランス", "口渇・皮膚乾燥・血圧低下（脱水）", "採血（K・Na・Cre）と筋力低下"],
+      redFlags: ["急な血圧低下・めまい・意識変化", "低Kによる不整脈や強い脱力"],
+      slots: ["朝", "日中"]
+    },
+    {
+      id: "spironolactone", name: "スピロノラクトン", cls: "利尿薬（K保持性）", defaultRoute: "内服", defaultTiming: "朝",
+      risks: ["hyperK", "renal", "fall"],
+      peakNote: "作用は緩やかだが、Kがじわじわ上がりやすい。ARB/ACE阻害薬や腎低下と重なると要注意。",
+      watch: ["採血（K・Cre・eGFR）の確認", "尿量・体重変化・血圧", "しびれ・動悸・倦怠感の有無"],
+      redFlags: ["高K血症のサイン（四肢しびれ・脱力・徐脈・動悸）", "急な尿量減少"],
+      slots: ["朝", "日中"]
+    },
+    {
+      id: "warfarin", name: "ワルファリン", cls: "抗凝固薬", defaultRoute: "内服", defaultTiming: "夕",
+      risks: ["bleed"],
+      peakNote: "効き目が数日かけて変化。食事（納豆・青汁等のビタミンK）や併用薬でPT-INRが動きやすい。",
+      watch: ["皮下出血・鼻出血・歯肉出血の有無", "便の色（タール便/血便）・尿の色（血尿）", "PT-INR値と直近の食事・抗菌薬等の変更"],
+      redFlags: ["激しい頭痛・吐き気・意識障害（頭蓋内出血疑い）", "止まらない出血・黒色便・血尿"],
+      slots: ["随時"]
+    },
+    {
+      id: "doac", name: "DOAC（アピキサバン等）", cls: "抗凝固薬", defaultRoute: "内服", defaultTiming: "定期複数回",
+      risks: ["bleed", "renal"],
+      peakNote: "投与後数時間で血中濃度ピーク。腎機能の影響を受けやすく、飲み忘れ・重複内服に注意。",
+      watch: ["出血サイン（紫斑・歯肉/鼻出血・血便/血尿）", "腎機能（Cre・eGFR）と体重", "服用時間・アドヒアランスの確認"],
+      redFlags: ["意識変容・強い頭痛・麻痺（頭蓋内出血疑い）", "吐血・タール便・持続する出血"],
+      slots: ["朝", "夕", "随時"]
+    },
+    {
+      id: "aspirin", name: "低用量アスピリン", cls: "抗血小板薬", defaultRoute: "内服", defaultTiming: "朝",
+      risks: ["bleed"],
+      peakNote: "胃粘膜障害と出血傾向が持続する。NSAIDsや抗凝固薬との併用で消化管出血リスク上昇。",
+      watch: ["胃部不快感・心窩部痛・吐き気", "黒色便・血便・皮下出血", "採血（Hb推移）"],
+      redFlags: ["吐血・タール便・急な貧血症状（ふらつき・冷汗）", "強い腹痛"],
+      slots: ["随時"]
+    },
+    {
+      id: "insulin_rapid", name: "インスリン（超速効型）", cls: "糖尿病薬（注射）", defaultRoute: "皮下注", defaultTiming: "食前",
+      risks: ["hypo"],
+      peakNote: "投与後15分程度で効き始め、1〜2時間後にピーク。食事摂取量が少ない時は低血糖に要注意。",
+      watch: ["食事摂取量と食前血糖のセット確認", "食後1〜2時間の低血糖サイン（冷汗・振戦・動悸）", "注射部位（硬結・発赤）と正しい単位確認"],
+      redFlags: ["意識障害・けいれん・意味不明な言動（重症低血糖）", "冷汗＋手の震え＋血糖低下"],
+      slots: ["食前", "日中"]
+    },
+    {
+      id: "insulin_basal", name: "インスリン（持効型）", cls: "糖尿病薬（注射）", defaultRoute: "皮下注", defaultTiming: "眠前",
+      risks: ["hypo"],
+      peakNote: "24時間かけてベースを支える。夜間〜早朝の低血糖に気づきにくいため朝の状態を確認。",
+      watch: ["起床時血糖・寝汗・悪夢・朝の強い倦怠感", "夕食量や飲酒・運動量の変化", "注射部位ローテーションと単位ダブルチェック"],
+      redFlags: ["早朝に起きられない・意識レベル低下", "冷汗を伴う異常行動"],
+      slots: ["夜間", "朝"]
+    },
+    {
+      id: "su_drug", name: "SU薬（グリメピリド等）", cls: "糖尿病薬（内服）", defaultRoute: "内服", defaultTiming: "朝",
+      risks: ["hypo", "renal"],
+      peakNote: "効果持続が長く、腎機能低下や高齢者では遷延性（長引く）低血糖に特に注意。",
+      watch: ["食事摂取量（欠食・食欲低下がないか）", "日中の冷汗・ふらつき・眠気・動悸", "腎機能と併用薬の変更有無"],
+      redFlags: ["意識低下・呂律が回らない・けいれん", "糖分摂取後も低血糖がぶり返す"],
+      slots: ["日中", "夜間"]
+    },
+    {
+      id: "metformin", name: "メトホルミン", cls: "糖尿病薬（内服）", defaultRoute: "内服", defaultTiming: "定期複数回",
+      risks: ["renal"],
+      peakNote: "脱水・腎機能悪化・造影検査前後では乳酸アシドーシスのリスクが高まる。",
+      watch: ["下痢・嘔吐・食欲不振など消化器症状と脱水", "造影剤検査の予定（休薬指示の有無）", "腎機能（eGFR）の確認"],
+      redFlags: ["強い倦怠感・吐き気・過呼吸・腹痛（乳酸アシドーシス疑い）"],
+      slots: ["日中", "随時"]
+    },
+    {
+      id: "acetaminophen", name: "アセトアミノフェン", cls: "解熱鎮痛薬", defaultRoute: "内服", defaultTiming: "頓用",
+      risks: [],
+      peakNote: "内服後30分〜1時間で効果出現。他の総合感冒薬や配合剤との重複投与で1日上限超えに注意。",
+      watch: ["投与前の痛みの強さ（NRS）・部位・体温", "投与後30〜60分の効き目再評価", "1日総量と肝機能（AST/ALT）"],
+      redFlags: ["発疹・呼吸苦（過敏症）", "黄疸・強い倦怠感（高用量・長期時）"],
+      slots: ["随時"]
+    },
+    {
+      id: "nsaids", name: "NSAIDs（ロキソプロフェン等）", cls: "解熱鎮痛薬", defaultRoute: "内服", defaultTiming: "頓用",
+      risks: ["bleed", "renal"],
+      peakNote: "内服後30〜60分で効果出現。胃粘膜・腎血流を落としやすく、高齢・脱水・抗凝固薬併用は要注意。",
+      watch: ["胃部不快感・黒色便の有無", "尿量・浮腫・血圧上昇・腎機能（Cre）", "発疹・喘息発作歴の確認"],
+      redFlags: ["喘鳴・呼吸困難（アスピリン喘息疑い）", "吐血・タール便・急な尿量減少"],
+      slots: ["随時"]
+    },
+    {
+      id: "opioid", name: "オピオイド（モルヒネ/オキシコドン等）", cls: "医療用麻薬・鎮痛薬", defaultRoute: "内服", defaultTiming: "定期複数回",
+      risks: ["fall", "sedation"],
+      peakNote: "開始・増量後が最も傾眠・呼吸抑制が出やすい。便秘はほぼ必発で予防的ケアがセット。",
+      watch: ["呼吸数（12回/分未満に注意）・SpO2・眠気", "排便状況（便秘対策）・嘔気", "痛みの程度（NRS）と転倒リスク"],
+      redFlags: ["呼吸数低下（目安10回/分未満）・SpO2低下", "呼びかけに反応しない過鎮静・瞳孔縮瞳"],
+      slots: ["日中", "夜間", "随時"]
+    },
+    {
+      id: "hypnotic", name: "睡眠薬（ゾルピデム等）", cls: "睡眠薬", defaultRoute: "内服", defaultTiming: "眠前",
+      risks: ["fall", "sedation"],
+      peakNote: "服用後30分〜1時間で効き始める。服用後の歩行・トイレ移動時の転倒リスクが非常に高い。",
+      watch: ["内服前にトイレ・環境整備を済ませているか", "翌朝の持ち越し眠気・ふらつき", "せん妄・健忘・いつもと違う言動"],
+      redFlags: ["夜間の転倒・頭部打撲", "翌朝も続く強い傾眠や呼吸状態の変化"],
+      slots: ["夜間", "朝"]
+    },
+    {
+      id: "antipsychotic", name: "抗精神病薬（リスペリドン等）", cls: "向精神薬", defaultRoute: "内服", defaultTiming: "眠前",
+      risks: ["fall", "sedation"],
+      peakNote: "過鎮静・起立性低血圧・嚥下機能低下による転倒や誤嚥に注意。",
+      watch: ["眠気・ふらつき・起立性低血圧", "むせ・嚥下状態・よだれや手の震え（錐体外路症状）", "体温・筋強剛・意識レベル"],
+      redFlags: ["高熱＋筋強剛＋発汗＋意識変容（悪性症候群疑い）", "誤嚥による急な呼吸変化・発熱"],
+      slots: ["夜間", "日中"]
+    },
+    {
+      id: "prednisolone", name: "プレドニゾロン", cls: "ステロイド", defaultRoute: "内服", defaultTiming: "朝",
+      risks: ["bleed", "hypoK"],
+      peakNote: "血糖上昇・易感染・不眠・消化管出血に注意。急な自己中断は副腎不全リスクのため禁忌。",
+      watch: ["血糖値の上昇（糖尿病既往の有無）", "発熱・咳など感染サイン（熱が出にくいことも）", "胃痛・黒色便・不眠や気分変動"],
+      redFlags: ["発熱・強い倦怠感・ショック症状（感染症）", "黒色便・吐血"],
+      slots: ["朝", "日中", "夜間"]
+    },
+    {
+      id: "vancomycin", name: "バンコマイシン", cls: "抗菌薬（点滴）", defaultRoute: "静注・点滴", defaultTiming: "定期複数回",
+      risks: ["renal"],
+      peakNote: "急速投与で顔面紅潮・かゆみ（レッドマン症候群）が出やすい。1時間以上かけて投与するのが基本。",
+      watch: ["投与開始直後の紅潮・発疹・かゆみ・血圧", "採血（血中濃度TDM・Cre・eGFR）と尿量", "難聴・耳鳴り（聴器毒性）"],
+      redFlags: ["急速な血圧低下・顔面/頸部の広範な紅潮・呼吸苦", "急な尿量減少"],
+      slots: ["随時", "日中"]
+    }
+  ];
+
+  var RISK_META = {
+    fall:     { label: "転倒・ふらつき", level: "warn",   msg: "血圧低下や眠気・利尿による夜間トイレ移動が重なり転倒リスクUP！ベッド周囲・トイレ誘導・起き上がり声かけを強化。" },
+    sedation: { label: "過鎮静・呼吸抑制", level: "danger", msg: "眠気・呼吸抑制が重なりやすい組み合わせ。呼吸数・SpO2・覚醒状態をいつも以上に確認。" },
+    bleed:    { label: "出血リスク", level: "danger", msg: "出血傾向や胃粘膜障害が重なりやすい組み合わせ。黒色便・血尿・紫斑・Hb推移に注意し、併用意図を確認。" },
+    hypo:     { label: "低血糖リスク", level: "danger", msg: "血糖を下げる薬が複数重なっています。食事量の変化・冷汗・意識状態・血糖推移をこまめにチェック。" },
+    hyperK:   { label: "高K血症リスク", level: "danger", msg: "Kが上がりやすい薬が重なっています。採血（K・Cre）と、しびれ・脱力・脈の乱れに注意。" },
+    hypoK:    { label: "低K血症リスク", level: "warn",   msg: "Kが下がりやすい薬が重なっています。脱力・不整脈サイン・採血値（K）を確認。" },
+    renal:    { label: "腎機能・脱水リスク", level: "warn", msg: "腎血流低下や脱水で副作用が出やすい重なり。尿量・IN/OUT・Cre/eGFRと発熱・下痢時の対応に注意。" }
+  };
+
+  var items = [];
+  var searchEl = document.getElementById("search");
+  var drugSelect = document.getElementById("drugSelect");
+  var customDrugInput = document.getElementById("customDrugInput");
+  var timingSelect = document.getElementById("timingSelect");
+  var routeSelect = document.getElementById("routeSelect");
+  var doseSelect = document.getElementById("doseSelect");
+  var overlapArea = document.getElementById("overlapArea");
+  var timelineArea = document.getElementById("timelineArea");
+  var medList = document.getElementById("medList");
+  var medCount = document.getElementById("medCount");
+
+  function esc(s) {
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function renderSelect() {
+    var q = (searchEl.value || "").trim().toLowerCase();
+    var filtered = DRUGS.filter(function (d) {
+      return !q || (d.name + d.cls + d.watch.join(" ")).toLowerCase().indexOf(q) >= 0;
+    });
+    drugSelect.innerHTML = filtered.map(function (d) {
+      return '<option value="' + d.id + '">' + esc(d.name) + '（' + esc(d.cls) + '）</option>';
+    }).join("") || '<option value="">該当なし</option>';
+    syncDefaults();
+  }
+
+  function syncDefaults() {
+    var d = DRUGS.find(function (x) { return x.id === drugSelect.value; });
+    if (!d) return;
+    timingSelect.value = d.defaultTiming;
+    routeSelect.value = d.defaultRoute;
+  }
+
+  function renderAll() {
+    medCount.textContent = items.length + "件";
+
+    if (items.length === 0) {
+      overlapArea.className = "empty";
+      overlapArea.innerHTML = "薬を2剤以上追加すると、重なりやすい副作用リスクを自動で表示します。";
+      timelineArea.className = "empty";
+      timelineArea.innerHTML = "薬を追加すると、タイミングに応じた観察の目安を時間帯ごとに並べます。";
+      medList.className = "empty";
+      medList.innerHTML = "まだ薬が追加されていません。「見本ケースを入れる」からも試せます。";
+      return;
+    }
+
+    // 1. Overlap detection
+    var counts = {};
+    items.forEach(function (it) {
+      it.drug.risks.forEach(function (r) { counts[r] = (counts[r] || 0) + 1; });
+    });
+    var alerts = Object.keys(counts).filter(function (r) { return counts[r] >= 2; }).map(function (r) {
+      return { key: r, count: counts[r], meta: RISK_META[r] };
+    });
+    if (alerts.length === 0) {
+      overlapArea.className = "empty";
+      overlapArea.innerHTML = items.length < 2
+        ? "あと1剤以上追加すると重なりリスクを判定します。"
+        : "収録リスク軸での重複アラートは見つかりませんでした（個別の観察ポイントを確認してください）。";
+    } else {
+      overlapArea.className = "";
+      overlapArea.innerHTML = alerts.map(function (a) {
+        return '<div class="alert-box alert-' + a.meta.level + '">'
+          + '<div class="alert-title">' + (a.meta.level === "danger" ? "🚨 " : "⚠️ ")
+          + esc(a.meta.label) + ' が ' + a.count + '剤で重複</div>'
+          + '<div>' + esc(a.meta.msg) + '</div></div>';
+      }).join("");
+    }
+
+    // 2. Timeline
+    var slotOrder = ["朝", "食前", "日中", "夕", "夜間", "随時"];
+    var buckets = {};
+    slotOrder.forEach(function (s) { buckets[s] = []; });
+    items.forEach(function (it) {
+      var list = it.drug.slots.slice();
+      if (it.timing === "眠前" && list.indexOf("夜間") < 0) list.push("夜間");
+      if (it.timing === "食前" && list.indexOf("食前") < 0) list.push("食前");
+      if (it.timing === "朝" && list.indexOf("朝") < 0) list.push("朝");
+      if (it.timing === "夕" && list.indexOf("夕") < 0) list.push("夕");
+      list.forEach(function (s) {
+        if (buckets[s]) buckets[s].push(it.drug.name + "：" + it.drug.watch[0]);
+      });
+    });
+    var slotHtml = slotOrder.filter(function (s) { return buckets[s].length > 0; }).map(function (s) {
+      return '<div class="slot"><div class="slot-time">🕒 ' + esc(s) + '</div>'
+        + '<div class="slot-body">' + buckets[s].map(esc).join("<br>") + '</div></div>';
+    }).join("");
+    timelineArea.className = "timeline";
+    timelineArea.innerHTML = slotHtml;
+
+    // 3. Individual cards
+    medList.className = "";
+    medList.innerHTML = items.map(function (it, idx) {
+      var d = it.drug;
+      if (d.isCustom) {
+        return '<article class="med-item">'
+          + '<div class="med-head"><div><div class="med-name">' + esc(d.name) + '</div>'
+          + '<div class="med-meta">手入力の薬剤 ｜ ' + esc(it.timing) + ' ・ ' + esc(it.route) + ' ・ ' + esc(it.dose) + '</div></div>'
+          + '<button class="btn-mini" data-del="' + idx + '">削除</button></div>'
+          + '<div class="badges"><span class="badge" style="background:var(--warn-bg);color:var(--warn-tx);">自動リスク判定対象外</span><span class="badge">AIアドバイス対象</span></div>'
+          + '<div class="med-sec" style="color:var(--sub);">収録外のためローカルの観察ポイント表示・重複判定は行っていません。下の「🤖 AI観察アドバイス」ボタンで、他の薬とまとめて確認してください（最終確認は添付文書・薬剤師へ）。</div>'
+          + '</article>';
+      }
+      var riskBadges = d.risks.map(function (r) {
+        return '<span class="badge badge-risk">' + esc(RISK_META[r].label) + '</span>';
+      }).join("");
+      var doseNote = it.dose === "新規・増量"
+        ? '<div class="alert-box alert-warn" style="margin:6px 0 8px;font-size:12px;"><strong>新規開始・増量直後：</strong>初回〜数日はピーク時の血圧・血糖・眠気・アレルギー反応を通常より密に観察。</div>'
+        : it.dose === "少量・配慮"
+          ? '<div style="font-size:12px;color:var(--sub);margin:4px 0 6px;">ℹ️ 少量設定でも高齢・腎/肝機能低下では効きが長引きやすいため観察を継続。</div>'
+          : '';
+      return '<article class="med-item">'
+        + '<div class="med-head"><div><div class="med-name">' + esc(d.name) + '</div>'
+        + '<div class="med-meta">' + esc(d.cls) + ' ｜ ' + esc(it.timing) + ' ・ ' + esc(it.route) + ' ・ ' + esc(it.dose) + '</div></div>'
+        + '<button class="btn-mini" data-del="' + idx + '">削除</button></div>'
+        + (riskBadges ? '<div class="badges">' + riskBadges + '</div>' : '')
+        + doseNote
+        + '<div class="med-sec"><strong>ピーク・タイミング目安：</strong>' + esc(d.peakNote) + '</div>'
+        + '<div class="med-sec"><strong>まず見る観察ポイント：</strong><ul>' + d.watch.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join("") + '</ul></div>'
+        + '<div class="med-sec red"><strong>すぐ報告する危険サイン：</strong><ul>' + d.redFlags.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join("") + '</ul></div>'
+        + '</article>';
+    }).join("");
+  }
+
+  function addItem(drugId, timing, route, dose) {
+    var d = DRUGS.find(function (x) { return x.id === drugId; });
+    if (!d) return;
+    items.push({ drug: d, timing: timing, route: route, dose: dose });
+    renderAll();
+    if (window.KangoGrowth && items.length >= 2) {
+      window.KangoGrowth.add("obs", "くすり観察ナビで併用確認", 10);
+    }
+  }
+
+  function addCustomItem(name, timing, route, dose) {
+    var clean = String(name || "").trim();
+    if (!clean) return;
+    items.push({
+      drug: {
+        id: "custom_" + Date.now(),
+        name: clean,
+        cls: "手入力（収録外）",
+        risks: [],
+        peakNote: "収録外のため添付文書・AIアドバイスで確認してください。",
+        watch: ["手入力薬：AI観察アドバイス・添付文書で確認"],
+        redFlags: [],
+        slots: ["随時"],
+        isCustom: true
+      },
+      timing: timing,
+      route: route,
+      dose: dose
+    });
+    renderAll();
+  }
+
+  function loadPreset(type) {
+    items = [];
+    if (type === "fall") {
+      addItem("amlodipine", "朝", "内服", "通常");
+      addItem("furosemide", "朝", "内服", "通常");
+      addItem("hypnotic", "眠前", "内服", "新規・増量");
+    } else if (type === "bleed") {
+      addItem("warfarin", "夕", "内服", "通常");
+      addItem("nsaids", "頓用", "内服", "新規・増量");
+    } else if (type === "hypo") {
+      addItem("insulin_rapid", "食前", "皮下注", "通常");
+      addItem("insulin_basal", "眠前", "皮下注", "通常");
+    }
+  }
+
+  searchEl.addEventListener("input", renderSelect);
+  drugSelect.addEventListener("change", syncDefaults);
+  document.getElementById("addBtn").addEventListener("click", function () {
+    var customName = (customDrugInput.value || "").trim();
+    if (customName) {
+      addCustomItem(customName, timingSelect.value, routeSelect.value, doseSelect.value);
+      customDrugInput.value = "";
+    } else {
+      addItem(drugSelect.value, timingSelect.value, routeSelect.value, doseSelect.value);
+    }
+  });
+  document.getElementById("sampleBtn").addEventListener("click", function () { loadPreset("fall"); });
+  document.getElementById("clearBtn").addEventListener("click", function () { items = []; renderAll(); });
+  document.addEventListener("click", function (e) {
+    var del = e.target.closest("[data-del]");
+    if (del) { items.splice(Number(del.dataset.del), 1); renderAll(); return; }
+    var preset = e.target.closest("[data-preset]");
+    if (preset) { loadPreset(preset.dataset.preset); }
+  });
+
+  renderSelect();
+  renderAll();
+
+  // ---- Optional BYOK Gemini AI Advice ----
+  var KEY_STORAGE = "kango_meds_gemini_key_session";
+  var apiKeyInput = document.getElementById("apiKeyInput");
+  var aiContext = document.getElementById("aiContext");
+  var askAiBtn = document.getElementById("askAiBtn");
+  var clearKeyBtn = document.getElementById("clearKeyBtn");
+  var aiStatus = document.getElementById("aiStatus");
+  var aiResult = document.getElementById("aiResult");
+
+  try {
+    var savedKey = sessionStorage.getItem(KEY_STORAGE);
+    if (savedKey) apiKeyInput.value = savedKey;
+  } catch (_) {}
+
+  clearKeyBtn.addEventListener("click", function () {
+    apiKeyInput.value = "";
+    try { sessionStorage.removeItem(KEY_STORAGE); } catch (_) {}
+    aiStatus.textContent = "APIキーを消去しました。";
+  });
+
+  askAiBtn.addEventListener("click", async function () {
+    var key = (apiKeyInput.value || "").trim();
+    if (!key) {
+      aiStatus.textContent = "先にGemini APIキーを入力してください。";
+      apiKeyInput.focus();
+      return;
+    }
+    if (items.length === 0) {
+      aiStatus.textContent = "先に上のリストへ薬を1剤以上追加してください。";
+      return;
+    }
+    try { sessionStorage.setItem(KEY_STORAGE, key); } catch (_) {}
+
+    var medSummary = items.map(function (it, i) {
+      return (i + 1) + ". " + it.drug.name + "（" + (it.drug.isCustom ? "手入力" : it.drug.cls) + "）／タイミング：" + it.timing + "／ルート：" + it.route + "／用量区分：" + it.dose;
+    }).join("\n");
+    var memo = (aiContext.value || "").trim();
+
+    var prompt = "あなたは看護学生・新人看護師の学習をサポートする指導者です。\n"
+      + "以下の薬剤リストについて、診断や処方変更の断定はせず、\n"
+      + "1) 最優先で見るべき観察ポイント（TOP3）\n"
+      + "2) 副作用が出やすい時間帯・タイミングのコツ\n"
+      + "3) 医師・薬剤師・指導者に確認するとよい観点\n"
+      + "を簡潔に日本語で箇条書きにしてください。最後に必ず「添付文書および医師・薬剤師への確認」を一言添えてください。\n\n"
+      + "【薬剤リスト】\n" + medSummary
+      + (memo ? "\n\n【補足状況（匿名）】\n" + memo : "");
+
+    askAiBtn.disabled = true;
+    aiStatus.textContent = "AIが観察ポイントを整理しています…";
+    aiResult.style.display = "none";
+
+    try {
+      var res = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(key),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.3, maxOutputTokens: 900 }
+          })
+        }
+      );
+      if (!res.ok) {
+        var errTxt = "";
+        try { errTxt = (await res.json()).error.message || ""; } catch (_) {}
+        throw new Error("HTTP " + res.status + (errTxt ? "：" + errTxt : ""));
+      }
+      var data = await res.json();
+      var text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+        ? data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("")
+        : "回答を取得できませんでした。";
+      aiResult.textContent = text;
+      aiResult.style.display = "block";
+      aiStatus.textContent = "完了！（内容は学習・整理の参考として活用してください）";
+    } catch (err) {
+      aiStatus.textContent = "取得に失敗しました：" + (err && err.message ? err.message : "通信エラー");
+    } finally {
+      askAiBtn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
