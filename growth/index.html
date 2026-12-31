@@ -711,12 +711,16 @@
         },
         {
           id: "reward:special_coupon",
-          name: "特別エピローグ＆有料教材20%OFFクーポン",
+          name: "特別イラスト（壁紙・記念アート）＆限定特典枠",
           cost: 150,
-          desc: "ときめき実習日誌の限定あとがき枠＋note・BOOTH等の割引コード（差し替え用サンプル）。",
-          type: "coupon",
+          desc: "ばんそうさん・トーカちゃん・ゆうくんの描き下ろし2枚（スマホ壁紙＆教室記念アート）をダウンロード＋クーポン枠。",
+          type: "artwork",
+          images: [
+            { src: "./assets/dekita-wallpaper.jpg", label: "スマホ壁紙（縦長）", filename: "dekita-no-tane-wallpaper.jpg" },
+            { src: "./assets/dekita-classroom.jpg", label: "記念アート（横長）", filename: "dekita-no-tane-classroom.jpg" }
+          ],
           coupon: "KANGO-TANE-20",
-          unlockedText: "コツコツ続けたご褒美です！本番ではここに限定記事・番外編のURLやnote/BOOTHの割引コードを掲載できます。"
+          unlockedText: "コツコツ続けたご褒美です！画像を保存してスマホ壁紙などに使ってくださいね。"
         }
       ];
 
@@ -936,6 +940,17 @@
                 + '<div class="hidden" id="preview-' + c.id + '" style="margin-top:10px;display:none;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;">'
                 + secHtml
                 + '</div>';
+            } else if (c.type === "artwork") {
+              var imgsHtml = c.images.map(function (img) {
+                return '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;">'
+                  + '<img src="' + img.src + '" alt="' + escapeHtml(img.label) + '" style="width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-bottom:8px;background:var(--bg);">'
+                  + '<div style="font-size:12px;font-weight:700;margin-bottom:6px;">' + escapeHtml(img.label) + '</div>'
+                  + '<a class="btn-primary" href="' + img.src + '" download="' + img.filename + '" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:100%;">保存する</a>'
+                  + '</div>';
+              }).join("");
+              body = '<p style="margin:6px 0 8px;font-size:13px;font-weight:600;">' + escapeHtml(c.unlockedText || "") + '</p>'
+                + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">' + imgsHtml + '</div>'
+                + (c.coupon ? '<div class="coupon-box">' + escapeHtml(c.coupon) + '</div><p class="note">クーポンコード（差し替え用）は長押しでコピーできます</p>' : '');
             } else {
               body = '<p style="margin:6px 0 0;font-size:13px;font-weight:600;">' + escapeHtml(c.unlockedText || "") + '</p>'
                 + '<div class="coupon-box">' + escapeHtml(c.coupon || "") + '</div><p class="note">コードを長押しでコピーできます</p>';
