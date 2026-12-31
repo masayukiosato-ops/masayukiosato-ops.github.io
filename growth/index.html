@@ -659,9 +659,9 @@
         },
         {
           id: "reward:pocket_sheet",
-          name: "実習ポケット早見表（印刷・PDF保存OK）",
+          name: "実習ポケット早見表（切ってメモに貼れる）",
           cost: 80,
-          desc: "成人バイタル目安・点滴滴下・主要検査基準値・よく使う略語を1枚に集約。印刷／PDF保存ボタンつき。",
+          desc: "A4 1枚に点線カット枠つきミニカード4枚（約88×125mm）。切ってそのままポケットメモに貼れます。",
           type: "pocketsheet",
           filename: "kango-pocket-sheet.html",
           sections: [
@@ -1145,13 +1145,35 @@
           var w = window.open("", "_blank");
           if (!w) { showToast("ポップアップを許可すると印刷・PDF保存できます"); return; }
           var html = '<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>' + escapeHtml(sheet.name) + '</title>'
-            + '<style>body{font-family:sans-serif;color:#1F2D27;padding:24px;line-height:1.55;max-width:720px;margin:auto}h1{font-size:20px;border-bottom:2px solid #2E8B6E;padding-bottom:8px}section{border:1px solid #D9EAE2;border-radius:10px;padding:12px 14px;margin:12px 0;page-break-inside:avoid}h2{font-size:15px;color:#216C54;margin:0 0 6px}li{font-size:13px;margin:3px 0}.note{font-size:11px;color:#5A7066;margin-top:16px}@media print{.noprint{display:none}}</style></head><body>'
-            + '<p class="noprint" style="text-align:right"><button onclick="window.print()" style="padding:10px 18px;font-weight:700;background:#2E8B6E;color:#fff;border:none;border-radius:8px;cursor:pointer">印刷 / PDFに保存</button></p>'
-            + '<h1>🌱 ' + escapeHtml(sheet.name) + '</h1>'
-            + sheet.sections.map(function (s) {
-                return '<section><h2>' + escapeHtml(s.title) + '</h2><ul>' + s.lines.map(function (l) { return '<li>' + escapeHtml(l) + '</li>'; }).join("") + '</ul></section>';
+            + '<style>'
+            + '@page{size:A4 portrait;margin:10mm;}'
+            + '*{box-sizing:border-box;}'
+            + 'body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:#1F2D27;margin:0;padding:8mm;background:#fff;}'
+            + '.noprint{text-align:right;margin-bottom:10px;}'
+            + '.guide{font-size:11px;color:#5A7066;margin:0 0 8px;}'
+            + '.grid{display:grid;grid-template-columns:1fr 1fr;gap:8mm;}'
+            + '.card{position:relative;border:1.5px dashed #6C8B7E;border-radius:4px;padding:4.5mm 5mm;min-height:112mm;page-break-inside:avoid;}'
+            + '.cut{position:absolute;top:-3mm;right:3mm;background:#fff;padding:0 2mm;font-size:9px;color:#6C8B7E;}'
+            + '.tag{display:inline-block;font-size:8.5px;font-weight:700;color:#216C54;background:#E0F2EA;padding:1.5px 6px;border-radius:999px;margin-bottom:2mm;}'
+            + 'h2{font-size:11.5px;color:#1F2D27;margin:0 0 2.5mm;border-bottom:1.5px solid #2E8B6E;padding-bottom:1.5mm;line-height:1.3;}'
+            + 'ul{margin:0;padding-left:3.8mm;}'
+            + 'li{font-size:9.5px;line-height:1.52;margin:1.6mm 0;}'
+            + '.foot{margin-top:3mm;font-size:8px;color:#5A7066;border-top:1px dotted #C6D9D0;padding-top:1.5mm;}'
+            + '.note{font-size:9px;color:#5A7066;margin-top:8mm;text-align:center;}'
+            + '@media print{.noprint{display:none;}body{padding:0;}}'
+            + '</style></head><body>'
+            + '<p class="noprint"><button onclick="window.print()" style="padding:10px 18px;font-weight:700;background:#2E8B6E;color:#fff;border:none;border-radius:8px;cursor:pointer">A4で印刷 / PDFに保存</button></p>'
+            + '<p class="guide">✂︎ 点線に沿ってハサミで切ると、ポケットメモ（B7サイズ目安：約90×112mm）にそのまま貼れるミニカード4枚になります。</p>'
+            + '<div class="grid">'
+            + sheet.sections.map(function (s, idx) {
+                return '<section class="card"><span class="cut">✂︎ キリトリ</span>'
+                  + '<span class="tag">できたの種 ' + (idx + 1) + '/4</span>'
+                  + '<h2>' + escapeHtml(s.title) + '</h2>'
+                  + '<ul>' + s.lines.map(function (l) { return '<li>' + escapeHtml(l) + '</li>'; }).join("") + '</ul>'
+                  + '<div class="foot">※ 実習先の基準・教科書を優先してください</div></section>';
               }).join("")
-            + '<p class="note">※ 看護サポート「できたの種」学習用まとめ。基準値・手順は必ず実習先の基準・教科書を優先してください。</p></body></html>';
+            + '</div>'
+            + '<p class="note">看護サポート「できたの種」学習用ポケットカード（A4 1枚印刷・等倍推奨）</p></body></html>';
           w.document.open();
           w.document.write(html);
           w.document.close();
