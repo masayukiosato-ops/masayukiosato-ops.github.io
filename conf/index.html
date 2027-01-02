@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>カンファ1分メモ｜看護サポート</title>
-<meta name="description" content="カンファレンスで1分で話せる台本を、患者情報・問題・個別性・振り返りの順に整えるメモ。">
+<meta name="description" content="カンファレンスで1分で話せる台本を、患者情報・問題・予測・個別性・対策の順に整えるメモ。">
 <meta name="theme-color" content="#0f766e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -47,6 +47,9 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 28px;l
 
 #script{white-space:pre-wrap;background:#fbfdfc;border:1px solid var(--line);border-radius:10px;padding:14px;line-height:1.9;font-size:15px}
 .count{font-size:12.5px;color:var(--muted);margin-top:8px}
+.req{display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:2px}
+#longest{display:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.8;color:#7c2d12;margin-top:8px}
+.samplebar{margin:0 0 4px}
 .warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.7;color:#7c2d12}
 </style>
 </head>
@@ -54,33 +57,35 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 28px;l
 <header>
   <div class="bar"><a href="../">← ホームへ戻る</a><a href="../plan/">行動計画</a></div>
   <h1>カンファ1分メモ</h1>
-  <p>患者情報 → 問題 → どうなる → どうする → 個別性 → 結果 → 次 → 困りごと。この順に埋めると、1分で話せる台本になります。</p>
+  <p>患者情報 → 問題 → 予測 → 個別性 → 対策 → 結果 → 次 → 困りごと。この順に埋めると、1分で話せる台本になります。</p>
 </header>
 <main>
   <section class="card">
     <p class="warn">⚠️ 患者さんを特定できる情報（氏名・施設名・病棟名・主治医名・年月日など）は入力しないでください。年代や疾患など、話すのに必要な範囲だけにしましょう。学校・実習先のルールを優先してください。</p>
+    <p class="hint">まずここだけでも大丈夫です：<b>問題・対策・相談</b>（★必須）の3つを埋めれば台本になります。他は書けるときに足してください。</p>
+    <div class="actions samplebar"><button type="button" class="btn sub" id="sampleBtn">見本を1つ入れる</button></div>
     <label for="patient">1. 患者情報</label>
     <p class="hint">年代・疾患・入院の経過など、話の前提だけを短く。氏名・施設名・日付など、特定できる情報は書かないでください。</p>
     <textarea id="patient" placeholder="例：70歳代、脳梗塞で入院2週間。右片麻痺があり、リハビリ中です。"></textarea>
-    <label for="problem">2. どんな問題があるか</label>
+    <label for="problem">2. どんな問題があるか<span class="req">★必須</span></label>
     <p class="hint">いま一番の看護問題を1つに絞って。</p>
     <textarea id="problem" placeholder="例：移乗のときにふらつきがあり、転倒のリスクが高いことです。"></textarea>
     <label for="outcome">3. どうなるのか（放っておくと）</label>
     <p class="hint">その問題が続くと、患者さんに何が起きるか。</p>
     <textarea id="outcome" placeholder="例：転倒して骨折すると、リハビリが止まり、退院が遅れてしまいます。"></textarea>
-    <label for="action">4. どうすればいいのか</label>
-    <p class="hint">自分が考えた対策・ケアを具体的に。</p>
-    <textarea id="action" placeholder="例：移乗の前に端座位で1分待って血圧の変化を確認し、声かけしながら介助します。"></textarea>
-    <label for="individual">5. 個別性</label>
+    <label for="individual">4. 個別性（なぜこの患者さんにこのケアか）</label>
     <p class="hint">この患者さんならではの事情・思い・強み。</p>
     <textarea id="individual" placeholder="例：ご本人は「トイレは自分で行きたい」と強く希望されています。"></textarea>
+    <label for="action">5. どうすればいいのか（対策）<span class="req">★必須</span></label>
+    <p class="hint">自分が考えた対策・ケアを具体的に。</p>
+    <textarea id="action" placeholder="例：移乗の前に端座位で1分待って血圧の変化を確認し、声かけしながら介助します。"></textarea>
     <label for="result">6. してみてどうだったか</label>
     <p class="hint">実施した結果と、患者さんの反応。まだなら空欄でOK。</p>
     <textarea id="result" placeholder="例：端座位で待つとふらつきが減り、落ち着いて移乗できました。"></textarea>
     <label for="next">7. 次はどうするのか</label>
     <p class="hint">次回に変えること・続けること。</p>
     <textarea id="next" placeholder="例：次は見守りの距離を少しずつ広げて、自立度を上げていきます。"></textarea>
-    <label for="trouble">8. 困りごと・相談したいこと</label>
+    <label for="trouble">8. 困りごと・相談したいこと<span class="req">★必須</span></label>
     <p class="hint">指導者やメンバーに聞きたいことを1つ。</p>
     <textarea id="trouble" placeholder="例：夜間のトイレ誘導の回数をどう決めればよいか、相談したいです。"></textarea>
   </section>
@@ -88,6 +93,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 28px;l
     <h2>1分台本</h2>
     <div id="script">（入力すると、ここに台本ができます）</div>
     <p class="count" id="count"></p>
+    <div id="longest"></div>
     <p id="msg" role="status"></p>
     <div class="actions">
       <button type="button" class="btn" id="copyBtn">台本をコピー</button>
@@ -99,22 +105,41 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 28px;l
 <footer>看護サポート — 学生の記録と勉強の伴走のために</footer>
 <script>
 var FIELDS=[
- ["patient",""],
- ["problem","問題は、"],
- ["outcome","このままでは、"],
- ["action","そこで、"],
- ["individual","この患者さんは、"],
- ["result","実際にしてみると、"],
- ["next","次は、"],
- ["trouble","困っていることは、"]
+ ["patient","","患者情報"],
+ ["problem","問題は、","問題"],
+ ["outcome","このままでは、","予測"],
+ ["individual","この患者さんは、","個別性"],
+ ["action","そこで、","対策"],
+ ["result","実際にしてみると、","してみてどうだったか"],
+ ["next","次は、","次はどうするのか"],
+ ["trouble","相談したいことは、","困りごと・相談"]
 ];
 var KEY="kansapo_conf_v1";
 var scriptEl=document.getElementById("script"),countEl=document.getElementById("count"),msgEl=document.getElementById("msg");
-function sentence(s){s=(s||"").trim();if(!s)return "";return /[。．.!！?？]$/.test(s)?s:s+"。";}
+function polite(s,field){
+  s=(s||"").trim().replace(/[。．]+$/,"");
+  if(!s)return "";
+  if(field==="trouble")s=s.replace(/[、,]?\s*相談したい(です)?$/,"").replace(/[、,]?\s*困っています$/,"");
+  if(/(です|ます|でした|ました|ません|でしょう|ください)$/.test(s))return s+"。";
+  var rules=[
+    [/したい$/,"したいです"],[/である$/,"です"],[/だった$/,"でした"],
+    [/できる$/,"できます"],[/している$/,"しています"],[/していく$/,"していきます"],
+    [/ある$/,"あります"],[/いる$/,"います"],[/なる$/,"なります"],
+    [/する$/,"します"],[/いく$/,"いきます"],[/くる$/,"きます"],
+    [/える$/,"えます"],[/ける$/,"けます"],[/げる$/,"げます"],[/せる$/,"せます"],
+    [/てる$/,"てます"],[/でる$/,"でます"],[/ねる$/,"ねます"],[/べる$/,"べます"],
+    [/める$/,"めます"],[/れる$/,"れます"],[/う$/,"います"],[/く$/,"きます"],
+    [/ぐ$/,"ぎます"],[/す$/,"します"],[/つ$/,"ちます"],[/ぬ$/,"にます"],
+    [/ぶ$/,"びます"],[/む$/,"みます"],[/る$/,"ります"],[/だ$/,"です"]
+  ];
+  for(var i=0;i<rules.length;i++){if(rules[i][0].test(s))return s.replace(rules[i][0],rules[i][1])+"。";}
+  return s+"です。";
+}
+function sentence(s,field){return polite(s,field);}
 function buildScript(){
   var lines=["カンファレンスで、受け持ち患者さんについて報告します。"];
   FIELDS.forEach(function(f){
-    var v=sentence(document.getElementById(f[0]).value);
+    var v=sentence(document.getElementById(f[0]).value,f[0]);
     if(v)lines.push(f[1]+v);
   });
   lines.push("以上です。ご意見をいただけると助かります。");
@@ -131,6 +156,17 @@ function update(){
   var chars=text.replace(/\s/g,"").length;
   var sec=Math.round(chars/5);
   countEl.textContent="約"+chars+"文字／声に出すと約"+sec+"秒（1分は約300文字が目安）";
+  var longestEl=document.getElementById("longest");
+  if(chars>300){
+    var parts=FIELDS.map(function(f){
+      var v=sentence(document.getElementById(f[0]).value,f[0]);
+      return {label:f[2],len:v?(f[1]+v).replace(/\s/g,"").length:0};
+    }).filter(function(x){return x.len>0;}).sort(function(a,b){return b.len-a.len;});
+    longestEl.style.display="block";
+    longestEl.innerHTML="<b>300文字を超えています。長い順：</b><br>"+parts.map(function(x){return "・"+x.label+"（約"+x.len+"文字）";}).join("<br>")+"<br>上位の項目を短くすると1分に収まります。";
+  }else{
+    longestEl.style.display="none";longestEl.innerHTML="";
+  }
   save();
 }
 function restore(){
@@ -150,6 +186,23 @@ document.getElementById("copyBtn").addEventListener("click",function(){
     try{document.execCommand("copy");done();}catch(e){msgEl.textContent="コピーできませんでした。台本を長押しで選んでコピーしてください。";}
     ta.remove();
   }
+});
+document.getElementById("sampleBtn").addEventListener("click",function(){
+  var has=FIELDS.some(function(f){return document.getElementById(f[0]).value.trim();});
+  if(has&&!confirm("いまの入力を見本で置き換えます。よろしいですか？"))return;
+  var sample={
+    patient:"70歳代、脳梗塞で入院2週間。右片麻痺があり、リハビリ中です",
+    problem:"移乗のときにふらつきがあり、転倒のリスクが高いことです",
+    outcome:"転倒して骨折すると、リハビリが止まり、退院が遅れてしまいます",
+    individual:"ご本人は「トイレは自分で行きたい」と強く希望されています",
+    action:"移乗の前に端座位で一呼吸おき、血圧の変化を確認してから声かけしながら介助します",
+    result:"端座位で待つとふらつきが減り、落ち着いて移乗できました",
+    next:"見守りの距離を少しずつ広げて、自立度を上げていきます",
+    trouble:"夜間のトイレ誘導の回数をどう決めればよいか"
+  };
+  FIELDS.forEach(function(f){document.getElementById(f[0]).value=sample[f[0]]||"";});
+  msgEl.textContent="見本を入れました。自分の患者さんに合わせて書き換えてください。";
+  update();
 });
 document.getElementById("clearBtn").addEventListener("click",function(){
   if(!confirm("入力をすべて消します。よろしいですか？"))return;
