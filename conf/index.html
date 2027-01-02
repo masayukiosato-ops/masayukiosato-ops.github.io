@@ -119,7 +119,7 @@ var scriptEl=document.getElementById("script"),countEl=document.getElementById("
 function polite(s,field){
   s=(s||"").trim().replace(/[。．]+$/,"");
   if(!s)return "";
-  if(field==="trouble")s=s.replace(/[、,]?\s*相談したい(です)?$/,"").replace(/[、,]?\s*困っています$/,"");
+  if(field==="trouble")s=s.replace(/[、,]?\s*を?相談したい(です)?$/,"").replace(/[、,]?\s*困っています$/,"");
   if(/(です|ます|でした|ました|ません|でしょう|ください)$/.test(s))return s+"。";
   var rules=[
     [/したい$/,"したいです"],[/である$/,"です"],[/だった$/,"でした"],
@@ -133,6 +133,7 @@ function polite(s,field){
     [/ぶ$/,"びます"],[/む$/,"みます"],[/る$/,"ります"],[/だ$/,"です"]
   ];
   for(var i=0;i<rules.length;i++){if(rules[i][0].test(s))return s.replace(rules[i][0],rules[i][1])+"。";}
+  if(/た$/.test(s))return s+"。";
   return s+"です。";
 }
 function sentence(s,field){return polite(s,field);}
