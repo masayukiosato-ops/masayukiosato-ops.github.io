@@ -248,6 +248,17 @@ body{background:#F5FAF9;color:#1F2937}
     <p id="apiKeyResult" class="note" style="margin-top:8px"></p>
     <p class="note">キーの取得：Google AI Studio（aistudio.google.com）→「Get API key」。患者さんの個人が特定できる情報は入力しないでください。</p>
   </section>
+  <section class="install" id="backupBox">
+    <h2>💾 データのバックアップ</h2>
+    <p>この端末に保存された看サポのデータを、1つのファイル（JSON）に書き出せます。別の端末で読み込むと、記録や設定を引き継げます。APIキーは書き出しません。</p>
+    <p class="note">⚠️ バックアップファイルには入力した内容がそのまま入ります。他の人に送らず、安全な場所に保管してください。患者さんを特定できる情報は入力しないでください。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="backupExport" style="flex:1;min-width:140px;padding:12px;border:0;border-radius:10px;background:var(--teal);color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer">JSONを書き出す</button>
+      <button id="backupImportBtn" style="flex:1;min-width:140px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--teal-dark);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer">JSONを読み込む</button>
+    </div>
+    <input id="backupImportFile" type="file" accept="application/json,.json" hidden>
+    <p id="backupResult" class="note" style="margin-top:8px"></p>
+  </section>
 </main>
 <footer>看護サポート — 学生の記録と勉強の伴走のために<br><a href="terms.html" style="color:var(--teal)">利用規約</a>　<a href="report.html" style="color:var(--teal)">不具合報告</a></footer>
 <script>
@@ -388,5 +399,58 @@ document.getElementById('faqClose').addEventListener('click',function(){panel.cl
 form.addEventListener('submit',function(e){e.preventDefault();var q=input.value.trim();if(!q)return;add(q,'faqUser');input.value='';answer(q);});
 })();
 </script>
-<script>(function(){try{var ps=JSON.parse(localStorage.getItem('kansapo_patients')||'[]');var has=Array.isArray(ps)&&ps.length>0;var f=document.getElementById('patientFirst');var l=document.getElementById('patientLater');if(f)f.style.display=has?'none':'flex';if(l)l.style.display=has?'flex':'none';}catch(e){var f=document.getElementById('patientFirst');if(f)f.style.display='flex';}})();</script></body>
+<script>(function(){try{var ps=JSON.parse(localStorage.getItem('kansapo_patients')||'[]');var has=Array.isArray(ps)&&ps.length>0;var f=document.getElementById('patientFirst');var l=document.getElementById('patientLater');if(f)f.style.display=has?'none':'flex';if(l)l.style.display=has?'flex':'none';}catch(e){var f=document.getElementById('patientFirst');if(f)f.style.display='flex';}})();</script><script>
+  // 全データ一括バックアップ（APIキーは除外）
+  (function () {
+    var result = document.getElementById('backupResult');
+    function isSecretKey(k) {
+      return /api[_-]?key|gemini.*key|access[_-]?token|secret|password|passwd/i.test(k);
+    }
+    document.getElementById('backupExport').addEventListener('click', function () {
+      try {
+        var data = {};
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && !isSecretKey(k)) data[k] = localStorage.getItem(k);
+        }
+        var payload = { app: 'kansapo-backup', version: 1, exported_at: new Date().toISOString(), data: data };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        var d = new Date();
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+        a.href = URL.createObjectURL(blob);
+        a.download = 'kansapo-backup-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        result.textContent = '✅ ' + Object.keys(data).length + '件のデータを書き出しました（APIキーは含みません）。';
+      } catch (e) {
+        result.textContent = '⚠️ 書き出しに失敗しました。ブラウザの保存容量や設定を確認してください。';
+      }
+    });
+    var fileInput = document.getElementById('backupImportFile');
+    document.getElementById('backupImportBtn').addEventListener('click', function () { fileInput.click(); });
+    fileInput.addEventListener('change', function () {
+      var file = fileInput.files && fileInput.files[0];
+      fileInput.value = '';
+      if (!file) return;
+      file.text().then(function (text) {
+        var payload = JSON.parse(text);
+        if (!payload || payload.app !== 'kansapo-backup' || !payload.data || typeof payload.data !== 'object' || Array.isArray(payload.data)) {
+          throw new Error('format');
+        }
+        var keys = Object.keys(payload.data).filter(function (k) { return !isSecretKey(k) && typeof payload.data[k] === 'string'; });
+        if (!keys.length) { result.textContent = '⚠️ 読み込めるデータがありませんでした。'; return; }
+        if (!window.confirm(keys.length + '件のデータを読み込みます。同じ項目の今のデータは上書きされます。よろしいですか？')) return;
+        keys.forEach(function (k) { localStorage.setItem(k, payload.data[k]); });
+        result.textContent = '✅ ' + keys.length + '件のデータを読み込みました。ページを再読み込みします。';
+        setTimeout(function () { location.reload(); }, 800);
+      }).catch(function () {
+        result.textContent = '⚠️ 読み込みに失敗しました。看サポのバックアップJSONを選んでください。';
+      });
+    });
+  })();
+</script>
+</body>
 </html>
