@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>行動計画｜看護サポート</title>
+<meta name="description" content="実習の朝に、自分の目標・患者さんの目標・1日の予定を簡潔に報告できる形に整える行動計画ツール。">
+<meta name="theme-color" content="#0f766e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0f766e;--teal-dark:#115e59;--bg:#eef4f2;--ink:#1f2a28;--muted:#5b6b67;--card:#fff;--line:#d8e4e0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+header{background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;padding:20px 16px 18px}
+header .bar{max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header a{color:#fff;text-decoration:none;font-size:13px;font-weight:700}
+header h1{margin:10px auto 4px;max-width:640px;font-size:23px}
+header p{margin:0 auto;max-width:640px;font-size:13px;opacity:.92;line-height:1.7}
+main{max-width:640px;margin:0 auto;padding:16px 16px 36px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,60,55,.06)}
+.card h2{margin:0 0 6px;font-size:16px;color:var(--teal-dark)}
+.hint{margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.7}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+input[type=number],textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:15px;background:#fbfdfc;color:var(--ink)}
+textarea{min-height:64px;resize:vertical;line-height:1.7}
+textarea:disabled{background:#eef2f1;color:var(--muted)}
+.dayrow{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+.dayrow input{width:92px;text-align:center}
+.templates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.templates button{border:1px solid var(--teal);background:#ecfdf5;color:var(--teal-dark);border-radius:10px;padding:11px 8px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.templates button:active{transform:scale(.99)}
+.items{display:grid;grid-template-columns:1fr;gap:8px}
+.item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfdfc}
+.item input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal);flex:none}
+.item .name{flex:1;font-size:14.5px;font-weight:500}
+.item input[type=time]{border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit;font-size:13px;color:var(--muted)}
+.item.on{border-color:var(--teal);background:#ecfdf5}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-width:140px;border:0;border-radius:10px;padding:13px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+.btn.sub{background:#fff;color:var(--teal-dark);border:1px solid var(--teal)}
+#report{white-space:pre-wrap;background:#f7faf9;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px;line-height:1.9;min-height:120px}
+.warn{font-size:12.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;line-height:1.7}
+.note{font-size:12px;color:var(--muted);line-height:1.8}
+#msg{font-size:13px;color:var(--teal-dark);font-weight:700;min-height:1.4em}
+footer{text-align:center;font-size:11px;color:var(--muted);padding:0 16px 28px;line-height:1.8}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><a href="../">← ホームへ戻る</a><span style="font-size:13px;font-weight:700">看護サポート</span></div>
+  <h1>📋 行動計画</h1>
+  <p>実習の朝に、自分の目標・患者さんの目標・1日の予定を、簡潔明瞭に報告できる形に整えます。</p>
+</header>
+<main>
+  <p class="warn">⚠️ 患者さんを特定できる情報（氏名・イニシャル・生年月日・病室・日付など）は入力しないでください。学校・実習先のルールを優先してください。</p>
+
+  <section class="card">
+    <h2>1. テンプレート</h2>
+    <p class="hint">近いものを選ぶと、目標のたたき台が入ります。自分の言葉に直して使ってください。</p>
+    <div class="templates">
+      <button type="button" data-tpl="first">実習初日</button>
+      <button type="button" data-tpl="early">2日目〜（情報収集）</button>
+      <button type="button" data-tpl="mid">中盤（計画の実施）</button>
+      <button type="button" data-tpl="last">最終日（振り返り）</button>
+    </div>
+    <label for="day">実習何日目か</label>
+    <div class="dayrow">実習 <input type="number" id="day" min="1" max="99" inputmode="numeric" value="1"> 日目</div>
+  </section>
+
+  <section class="card">
+    <h2>2. 目標</h2>
+    <label for="myGoal">自分の目標</label>
+    <textarea id="myGoal" placeholder="例：受持患者とコミュニケーションをとり情報の収集をする。"></textarea>
+    <label for="patientGoal">患者さんの目標</label>
+    <textarea id="patientGoal" placeholder="例：廊下を一人で歩いてトイレに行ける。"></textarea>
+    <p class="hint" id="patientGoalHint" style="display:none">実習初日は患者さんの目標はなしで大丈夫です。まず知ることが今日の仕事です。</p>
+  </section>
+
+  <section class="card">
+    <h2>3. 1日の予定</h2>
+    <p class="hint">やることにチェックを入れてください。時刻を入れると、報告文では時系列に並びます（時刻は任意）。</p>
+    <div class="items" id="items"></div>
+    <label for="free">自由記入（その他の予定・メモ）</label>
+    <textarea id="free" placeholder="例：10時から検査の見学。午後は記録を進める。"></textarea>
+    <p class="note">ケアは指導者・担当看護師と一緒に、学校・実習先のルールに従って行ってください。</p>
+  </section>
+
+  <section class="card">
+    <h2>4. 報告文</h2>
+    <div id="report">（入力すると、ここに報告文ができます）</div>
+    <p id="msg" role="status"></p>
+    <div class="actions">
+      <button type="button" class="btn" id="copyBtn">報告文をコピー</button>
+      <button type="button" class="btn sub" id="clearBtn">入力をクリア</button>
+    </div>
+    <p class="note">入力内容はこの端末の中に保存されます。報告文はたたき台です。自分の言葉で読み直してから報告してください。</p>
+  </section>
+</main>
+<footer>看護サポート — 学生の記録と勉強の伴走のために</footer>
+<script>
+var ITEMS=["バイタル測定","環境整備","陰部洗浄","オムツ交換","トイレ誘導","リハビリ同行","配膳","食事介助","清拭","更衣介助","移動・移乗介助","検査・処置の見学","カンファレンス","記録・振り返り"];
+var TEMPLATES={
+  first:{day:1,my:"受持患者とコミュニケーションをとり情報の収集をする。",patient:"",items:["バイタル測定","環境整備"]},
+  early:{day:2,my:"収集した情報を整理し、患者さんの全体像をつかむ。",patient:"",items:["バイタル測定","環境整備"]},
+  mid:{day:"",my:"看護計画に基づいたケアを実施し、患者さんの反応を観察する。",patient:"",items:["バイタル測定","環境整備"]},
+  last:{day:"",my:"実習全体を振り返り、学んだことを整理して伝える。",patient:"",items:["バイタル測定","記録・振り返り"]}
+};
+var KEY="kansapo_plan_v1";
+var dayEl=document.getElementById("day"),myEl=document.getElementById("myGoal"),ptEl=document.getElementById("patientGoal"),freeEl=document.getElementById("free"),reportEl=document.getElementById("report"),msgEl=document.getElementById("msg"),hintEl=document.getElementById("patientGoalHint");
+var itemsEl=document.getElementById("items");
+ITEMS.forEach(function(name){
+  var row=document.createElement("label");row.className="item";
+  var cb=document.createElement("input");cb.type="checkbox";cb.dataset.name=name;
+  var span=document.createElement("span");span.className="name";span.textContent=name;
+  var time=document.createElement("input");time.type="time";time.dataset.name=name;time.setAttribute("aria-label",name+"の時刻");
+  row.appendChild(cb);row.appendChild(span);row.appendChild(time);itemsEl.appendChild(row);
+  cb.addEventListener("change",function(){row.classList.toggle("on",cb.checked);update();});
+  time.addEventListener("input",update);
+});
+function checkedItems(){
+  var out=[];
+  itemsEl.querySelectorAll("input[type=checkbox]:checked").forEach(function(cb){
+    var t=itemsEl.querySelector('input[type=time][data-name="'+cb.dataset.name+'"]').value;
+    out.push({name:cb.dataset.name,time:t});
+  });
+  out.sort(function(a,b){if(a.time&&b.time)return a.time<b.time?-1:1;if(a.time)return -1;if(b.time)return 1;return 0;});
+  return out;
+}
+function sentence(s){s=(s||"").trim();if(!s)return "";return /[。．.!！?？]$/.test(s)?s:s+"。";}
+function buildReport(){
+  var lines=[];
+  var day=(dayEl.value||"").trim();
+  lines.push("実習"+(day?day+"日目":"")+"の行動計画を報告します。");
+  var my=sentence(myEl.value);
+  if(my)lines.push("自分の目標は、"+my);
+  var pt=sentence(ptEl.value);
+  if(pt)lines.push("患者さんの目標は、"+pt);
+  else if(day==="1")lines.push("患者さんの目標は、初日のため本日は設定していません。");
+  var items=checkedItems();
+  if(items.length){
+    lines.push("本日の予定は、"+items.map(function(i){return (i.time?i.time+" ":"")+i.name;}).join("、")+"です。");
+  }
+  var free=sentence(freeEl.value);
+  if(free)lines.push(free);
+  lines.push("以上です。よろしくお願いします。");
+  return lines.join("\n");
+}
+function save(){
+  var data={day:dayEl.value,my:myEl.value,patient:ptEl.value,free:freeEl.value,items:{}};
+  itemsEl.querySelectorAll("input[type=checkbox]").forEach(function(cb){
+    var t=itemsEl.querySelector('input[type=time][data-name="'+cb.dataset.name+'"]').value;
+    if(cb.checked||t)data.items[cb.dataset.name]={on:cb.checked,time:t};
+  });
+  try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+}
+function update(){
+  var isFirst=(dayEl.value||"").trim()==="1";
+  hintEl.style.display=isFirst?"block":"none";
+  reportEl.textContent=buildReport();
+  save();
+}
+function restore(){
+  var data=null;
+  try{data=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+  if(!data)return;
+  dayEl.value=data.day||1;myEl.value=data.my||"";ptEl.value=data.patient||"";freeEl.value=data.free||"";
+  if(data.items)Object.keys(data.items).forEach(function(name){
+    var cb=itemsEl.querySelector('input[type=checkbox][data-name="'+name+'"]');
+    var t=itemsEl.querySelector('input[type=time][data-name="'+name+'"]');
+    if(cb){cb.checked=!!data.items[name].on;cb.closest(".item").classList.toggle("on",cb.checked);}
+    if(t)t.value=data.items[name].time||"";
+  });
+}
+document.querySelectorAll("[data-tpl]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var t=TEMPLATES[btn.dataset.tpl];
+    if(t.day!=="")dayEl.value=t.day;
+    myEl.value=t.my;ptEl.value=t.patient;
+    itemsEl.querySelectorAll("input[type=checkbox]").forEach(function(cb){
+      cb.checked=t.items.indexOf(cb.dataset.name)>=0;
+      cb.closest(".item").classList.toggle("on",cb.checked);
+    });
+    msgEl.textContent="テンプレートを入れました。自分の言葉に直してください。";
+    update();
+  });
+});
+[dayEl,myEl,ptEl,freeEl].forEach(function(el){el.addEventListener("input",update);});
+document.getElementById("copyBtn").addEventListener("click",function(){
+  var text=buildReport();
+  function done(){msgEl.textContent="コピーしました。";}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback();});}
+  else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done();}catch(e){msgEl.textContent="コピーできませんでした。報告文を長押しで選んでコピーしてください。";}
+    ta.remove();
+  }
+});
+document.getElementById("clearBtn").addEventListener("click",function(){
+  if(!confirm("入力をすべて消しますか？"))return;
+  dayEl.value=1;myEl.value="";ptEl.value="";freeEl.value="";
+  itemsEl.querySelectorAll("input[type=checkbox]").forEach(function(cb){cb.checked=false;cb.closest(".item").classList.remove("on");});
+  itemsEl.querySelectorAll("input[type=time]").forEach(function(t){t.value="";});
+  msgEl.textContent="クリアしました。";
+  update();
+});
+restore();
+update();
+</script>
+</body>
+</html>
